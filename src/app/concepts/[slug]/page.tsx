@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CONCEPT_SCENARIOS } from "@/components/sql-3d-engine/concept-scenarios";
-import { LessonSteps } from "@/components/LessonSteps";
+import { LessonSections } from "@/components/LessonSections";
 import { ProblemViewer } from "@/components/ProblemViewer";
 import { getConceptErdScenario } from "@/data/concept-erd";
 import { concepts } from "@/data/concepts";
@@ -40,65 +40,54 @@ export default async function ConceptDetailPage({ params }: PageProps) {
   const relatedProblems = concept.problems.map(getProblem).filter((problem) => problem !== undefined);
 
   return (
-    <>
-      <p className="crumbs">
-        <Link href="/concepts">Learn SQL</Link> / {concept.group}
-      </p>
-      <p className="course-eyebrow">LESSON {folder.lessons.indexOf(concept) + 1} / {folder.lessons.length} IN THIS FOLDER</p>
-
-      <h1>
-        {concept.title} <span className={`badge ${concept.level}`}>{concept.level}</span>
-      </h1>
-
-      <p className="lead">
-        <strong>{concept.summary}</strong>
-      </p>
-
-      {concept.prerequisites.length > 0 && (
-        <p className="muted">
-          Read first:{" "}
-          {concept.prerequisites.map((preSlug, i) => {
-            const pre = getCourseLesson(preSlug);
-            return (
+    <article className="lesson-article">
+      <header className="lesson-intro">
+        <p className="crumbs">
+          <Link href="/concepts">Learn SQL</Link> / {concept.group}
+        </p>
+        <p className="course-eyebrow">LESSON {folder.lessons.indexOf(concept) + 1} / {folder.lessons.length} IN THIS FOLDER</p>
+        <h1>{concept.title} <span className={`badge ${concept.level}`}>{concept.level}</span></h1>
+        <p className="lead"><strong>{concept.summary}</strong></p>
+        {concept.prerequisites.length > 0 && (
+          <p className="muted">
+            Read first:{" "}
+            {concept.prerequisites.map((preSlug, i) => (
               <span key={preSlug}>
                 {i > 0 && ", "}
-                <Link href={`/concepts/${preSlug}`}>{pre?.title ?? preSlug}</Link>
+                <Link href={`/concepts/${preSlug}`}>{getCourseLesson(preSlug)?.title ?? preSlug}</Link>
               </span>
-            );
-          })}
-        </p>
-      )}
+            ))}
+          </p>
+        )}
+      </header>
 
-      <LessonSteps key={slug} steps={[
-        { title: "Understand the idea", content: <>{concept.explanation.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</> },
-        ...(erd ? [{ title: "Watch the rows", content: <>
+      <LessonSections sections={[
+        { id: "idea", title: "Understand the idea", content: <>{concept.explanation.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</> },
+        ...(erd ? [{ id: "visualization", title: "Watch the rows", content: <>
           <p className="muted">Press Play or step through the diagram to see what changes in the example.</p>
           <ProblemViewer erdScenario={erd} scenario={CONCEPT_SCENARIOS[slug]} />
         </> }] : []),
-        { title: "Read the SQL example", content: <><pre><code>{concept.example.sql}</code></pre><p>{concept.example.note}</p></> },
-        { title: "Review common mistakes", content: <><ul>{concept.pitfalls.map((pitfall) => <li key={pitfall}>{pitfall}</li>)}</ul>
-          {relatedProblems.length > 0 && <><h3>Try it in SQL 50</h3><ul className="pill-list">
+        { id: "sql-example", title: "Read the SQL example", content: <><pre tabIndex={0} aria-label="PostgreSQL example"><code>{concept.example.sql}</code></pre><p>{concept.example.note}</p></> },
+        { id: "common-mistakes", title: "Review common mistakes", content: <ul>{concept.pitfalls.map((pitfall) => <li key={pitfall}>{pitfall}</li>)}</ul> },
+        ...(relatedProblems.length ? [{ id: "practice", title: "Try it in SQL 50", content: <ul className="pill-list">
             {relatedProblems.map((problem) => <li key={problem.id}><Link href={`/problems/${problem.id}`}>{problem.id} {problem.title}</Link></li>)}
-          </ul></>}
-        </> },
+        </ul> }] : []),
       ]} />
 
-      <hr style={{ margin: "2rem 0", borderColor: "var(--border)", borderStyle: "solid" }} />
-
-      <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "1rem" }}>
-        {previous ? (
-          <Link href={`/concepts/${previous.slug}`}>
-            ← {previous.title}
+      <nav className="lesson-neighbors" aria-label="Previous and next lessons">
+        {previous && (
+          <Link className="card" href={`/concepts/${previous.slug}`}>
+            <span>← Previous lesson</span>
+            <strong>{previous.title}</strong>
           </Link>
-        ) : (
-          <span />
         )}
         {next && (
-          <Link href={`/concepts/${next.slug}`}>
-            {next.title} →
+          <Link className="card" href={`/concepts/${next.slug}`}>
+            <span>Next lesson →</span>
+            <strong>{next.title}</strong>
           </Link>
         )}
-      </div>
-    </>
+      </nav>
+    </article>
   );
 }

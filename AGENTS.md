@@ -9,7 +9,7 @@ A static PostgreSQL learning workspace with LeetCode's **SQL 50** study plan
 (https://leetcode.com/studyplan/top-sql-50/) as a separate practice track.
 
 - `/` and `/concepts`: Course overview with a folder sidebar organized by topic.
-- `/concepts/[slug]`: Step-by-step lessons with explanations, SQL examples, common pitfalls, and prerequisites.
+- `/concepts/[slug]`: Continuous lesson pages with an in-page outline, explanations, SQL examples, common pitfalls, and prerequisites.
   The 28 original concepts have animated ERDs and relevant SQL 50 links, alongside 16 broader PostgreSQL lessons.
 - `/playground`: Interactive 3D SQL Sandbox allowing users to switch scenarios (Self Join,
   Inner Join, Cross Join, Group By & Having, Window/Ranking, Filtering), adjust camera views,

@@ -13,6 +13,12 @@ A modern, static web app designed for mastering SQL concepts and finishing LeetC
 
 ---
 
+## Completion certificate
+
+Open `/certificate` to preview a personalized, self-reported SQL 50 milestone and download a PNG or a five-second clip. Names and exports stay in the browser. The clip uses MP4 where the browser supports recording it, otherwise WebM. This is not an official LeetCode credential.
+
+For an editable 3D version of the animation, see [the Blender scene instructions](blender/README.md).
+
 ## Tech Stack
 
 - **Framework**: Next.js 16 (App Router, Turbopack, React 19)

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 144">
+  <title>SQL cloud badge, redrawn from the supplied reference</title>
+  <defs>
+    <linearGradient id="metal" x1="0" y1="0" x2=".9" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#727982"/><stop offset=".33" stop-color="#f1f5f9"/><stop offset=".58" stop-color="#626a79"/><stop offset=".84" stop-color="#dfe8f3"/><stop offset="1" stop-color="#737d8b"/>
+    </linearGradient>
+    <radialGradient id="face" cx=".5" cy=".42" r=".65">
+      <stop stop-color="#26303d"/><stop offset=".65" stop-color="#111824"/><stop offset="1" stop-color="#05070b"/>
+    </radialGradient>
+    <linearGradient id="neon" x2="0" y2="1">
+      <stop stop-color="#32f4f4"/><stop offset=".5" stop-color="#00d3ff"/><stop offset="1" stop-color="#126dff"/>
+    </linearGradient>
+  </defs>
+  <path d="M80 8 C93 8 101 16 109 28 L145 86 C160 110 146 134 122 134 L38 134 C14 134 0 110 15 86 L51 28 C59 16 67 8 80 8 Z" fill="url(#face)" stroke="url(#metal)" stroke-width="4"/>
+  <path d="M80 14 C91 14 98 21 104 31 L140 89 C153 109 141 128 121 128 L39 128 C19 128 7 109 20 89 L56 31 C62 21 69 14 80 14 Z" fill="none" stroke="#65738b" stroke-opacity=".38" stroke-width="1.5"/>
+  <path d="M55 109 C42 109 32 99 32 87 C32 75 41 66 54 65 C56 51 66 41 80 41 C94 41 104 51 106 65 C119 66 128 75 128 87 C128 99 118 109 105 109 Z" fill="#0a1425" stroke="url(#neon)" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M58 92 C59 94 61 95 64 95 C68 95 70 93 70 90 C70 84 58 87 58 81 C58 78 60 76 64 76 C66 76 68 77 69 78 M84 95 C79 95 77 92 77 86 C77 79 79 76 84 76 C89 76 91 79 91 85 C91 92 89 95 84 95 Z M86 90 L93 97 M101 76 L101 95 L112 95" fill="none" stroke="url(#neon)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -17,6 +17,8 @@ A small, static web app for studying LeetCode's **SQL 50** study plan
 - `/problems` and `/problems/[id]`: The 50 problems, grouped like the study plan, each with a
   PostgreSQL solution and the concepts it needs.
 - `/`: Home page with stats and links.
+- `/certificate`: Browser-only certificate studio for a self-reported SQL 50 milestone; the
+  editable animation scene is generated separately by `blender/certificate.py`.
 
 It is meant to be **deployed on Vercel** (no server, no database at runtime, no environment
 variables) and to be worked on for a while.

@@ -38,6 +38,12 @@ export default function HomePage() {
         </div>
       </div>
 
+      <h2>Finished SQL 50?</h2>
+      <Link href="/certificate" className="card">
+        <h3>Create your completion certificate →</h3>
+        <p>Personalize a certificate and export a short achievement video to share.</p>
+      </Link>
+
       <h2>Concepts</h2>
       <p className="muted">
         <Link href="/concepts">Open the full concepts page</Link> or jump to a topic:

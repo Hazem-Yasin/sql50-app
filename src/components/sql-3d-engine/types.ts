@@ -1,6 +1,7 @@
 export interface ColumnDef {
   name: string;
   type: "INT" | "VARCHAR" | "DECIMAL" | "BOOLEAN" | "DATE";
+  sqlType?: string;
   isPrimary?: boolean;
   isForeign?: boolean;
 }

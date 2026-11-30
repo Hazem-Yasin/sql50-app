@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Sql3DViewer, getConceptScenario } from "@/components/sql-3d-engine";
+import { getConceptScenario } from "@/components/sql-3d-engine/concept-scenarios";
+import { ProblemViewer } from "@/components/ProblemViewer";
+import { getConceptErdScenario } from "@/data/concept-erd";
 import { concepts, getConcept } from "@/data/concepts";
 import { getProblem } from "@/data/problems";
 
@@ -63,15 +65,9 @@ export default async function ConceptDetailPage({ params }: PageProps) {
         </p>
       )}
 
-      {/* 3D Visual Simulation Section */}
-      <h2>3D Interactive Simulation</h2>
-      <Sql3DViewer
-        title={scenario.title}
-        customTables={scenario.tables}
-        outputColumns={scenario.outputColumns}
-        outputPosition={scenario.outputPosition}
-        customSteps={scenario.steps}
-      />
+      <h2>Animated ERD</h2>
+      <p className="muted">See how this SQL concept changes the rows in a small example.</p>
+      <ProblemViewer erdScenario={getConceptErdScenario(concept)} scenario={scenario} />
 
       <h2>Explanation</h2>
       {concept.explanation.map((paragraph, i) => (

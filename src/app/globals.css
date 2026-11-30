@@ -336,6 +336,45 @@ tr:last-child td {
   padding: 18px 20px;
 }
 
+.execution-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.execution-views button {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.execution-views button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.erd-viewer .sql3d-header { flex-wrap: wrap; }
+.erd-viewer .sql3d-controls-bar { justify-content: flex-start; }
+.erd-viewer .sql3d-btn-group { flex-wrap: wrap; }
+.erd-diagram { overflow-x: auto; background: #060911; }
+.erd-diagram:focus-visible { outline: 2px solid #38bdf8; outline-offset: -2px; }
+.erd-count, .erd-legend { color: #a5b7ce; font-size: .8rem; }
+.erd-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 6px 16px; background: #060911; }
+.erd-sql { margin: 0; padding: 6px 9px; white-space: pre-wrap; overflow-wrap: anywhere; color: #fde047; background: #020617; }
+.erd-scrubber { flex: 1 1 8rem; min-width: 0; max-width: 280px; accent-color: #38bdf8; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .erd-row-highlight { transition: fill .25s, stroke .25s; }
+  .erd-result-row { animation: erd-row-in .32s ease-out both; }
+  .erd-match-link { stroke-dasharray: 1; animation: erd-link-in .45s ease-out both; }
+  @keyframes erd-row-in { from { opacity: 0; transform: translateY(-4px); } }
+  @keyframes erd-link-in { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+}
+
 /* 3D SQL Engine Viewport and Controls */
 .sql3d-container {
   display: flex;

@@ -7,9 +7,9 @@ A modern, static web app designed for mastering SQL concepts and finishing LeetC
 ## Features
 
 - **Interactive 3D SQL Engine (`/playground`)**: A WebGL/Three.js sandbox with an in-browser SQL interpreter. Write queries or select presets (Self Join, Inner Join, Cross Join, Group By & Having, Window/Ranking, WHERE filtering) to watch 3D tables spawn, records scan, relation arcs form, and results stream onto the 3D Output Platform.
-- **Dedicated Concept Pages (`/concepts/[slug]`)**: 28 individual concept pages, each equipped with its own tailored 3D simulation, in-depth explanation, example SQL, common mistakes, prerequisites, and linked SQL 50 problems.
+- **Dedicated Concept Pages (`/concepts/[slug]`)**: 28 individual concept pages, each with a concept-specific animated ERD, the 3D view, example SQL, and linked problems.
 - **Concept Catalog (`/concepts`)**: Categorized directory covering Querying basics, Filtering & NULL, Functions, Joins, Aggregation, Subqueries & Sets, and Advanced topics.
-- **Problems & Solutions (`/problems`, `/problems/[id]`)**: All 50 LeetCode SQL 50 problems categorized with PostgreSQL solutions, prerequisites, and direct LeetCode links.
+- **Problems & Solutions (`/problems`, `/problems/[id]`)**: All 50 LeetCode SQL 50 problems have an animated ERD with sample tables, logical steps and expected output. Curated 3D views remain available where provided.
 
 ---
 

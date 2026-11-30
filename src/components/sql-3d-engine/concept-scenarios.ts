@@ -1,11 +1,21 @@
 import { TableSchema, ExecutionStep, ColumnDef } from "./types";
 
+export interface ScenarioErdRelation {
+  fromTable: number;
+  fromColumn: string;
+  toTable: number;
+  toColumn: string;
+  kind: "foreign-key" | "query";
+}
+
 export interface ConceptScenario {
   title: string;
   tables: TableSchema[];
   outputColumns?: ColumnDef[];
   outputPosition?: [number, number, number];
   steps: ExecutionStep[];
+  /** Explicit ERD edges, indexed into tables. An empty list means there are no edges. */
+  erdRelations?: ScenarioErdRelation[];
 }
 
 /**

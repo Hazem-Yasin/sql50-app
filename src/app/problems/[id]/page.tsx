@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { concepts } from "@/data/concepts";
 import { getProblem, leetcodeUrl, problems } from "@/data/problems";
 import { PROBLEM_SCENARIOS } from "@/data/problem-scenarios";
+import { getProblemErdScenario } from "@/data/problem-erd";
 import { ProblemViewer } from "@/components/ProblemViewer";
 import { DbLabPanel } from "@/components/DbLabPanel";
 import { getLab } from "@/data/db-labs";
@@ -66,15 +67,9 @@ export default async function ProblemPage({ params }: PageProps) {
         ))}
       </ul>
 
-      {PROBLEM_SCENARIOS[problem.id] && (
-        <>
-          <h2>3D Execution Visualizer</h2>
-          <p className="muted">
-            Step through how this query executes — tables, joins, filters, and results rendered in real-time 3D.
-          </p>
-          <ProblemViewer scenario={PROBLEM_SCENARIOS[problem.id]} />
-        </>
-      )}
+      <h2>Animated ERD</h2>
+      <p className="muted">Explore the sample tables and step through the query example.</p>
+      <ProblemViewer erdScenario={getProblemErdScenario(problem)} scenario={PROBLEM_SCENARIOS[problem.id]} />
 
       {lab && (
         <>

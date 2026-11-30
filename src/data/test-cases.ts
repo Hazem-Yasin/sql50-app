@@ -204,7 +204,7 @@ export const TEST_CASES: TestCase[] = [
     title: "Managers with at Least 5 Direct Reports",
     setup: `
       CREATE TABLE Employee (id INT PRIMARY KEY, name TEXT, department TEXT, managerId INT);
-      INSERT INTO Employee VALUES (101,'John','A',NULL),(102,'Dan','A',101),(103,'James','A',101),(104,'Amanda','A',101),(105,'Abe','B',101),(106,'Dip','B',NULL);
+      INSERT INTO Employee VALUES (101,'John','A',NULL),(102,'Dan','A',101),(103,'James','A',101),(104,'Amanda','A',101),(105,'Abe','B',101),(106,'Dip','B',101);
     `,
     solution: `SELECT m.name FROM Employee m JOIN Employee e ON e.managerId = m.id GROUP BY m.id, m.name HAVING COUNT(*) >= 5`,
     expected: [{ name: "John" }],
@@ -302,7 +302,7 @@ export const TEST_CASES: TestCase[] = [
     solution: `SELECT query_name, ROUND(AVG(rating::numeric / position), 2) AS quality, ROUND(100.0 * AVG((rating < 3)::int), 2) AS poor_query_percentage FROM Queries WHERE query_name IS NOT NULL GROUP BY query_name`,
     expected: [
       { query_name: "Dog", quality: "2.50", poor_query_percentage: "33.33" },
-      { query_name: "Cat", quality: "0.66", poor_query_percentage: "33.33" },
+      { query_name: "Cat", quality: "0.70", poor_query_percentage: "33.33" },
     ],
   },
   {
@@ -365,7 +365,7 @@ export const TEST_CASES: TestCase[] = [
     solution: `SELECT activity_date AS day, COUNT(DISTINCT user_id) AS active_users FROM Activity WHERE activity_date BETWEEN DATE '2019-06-28' AND DATE '2019-07-27' GROUP BY activity_date`,
     expected: [
       { day: "2019-07-20", active_users: 2 },
-      { day: "2019-07-21", active_users: 3 },
+      { day: "2019-07-21", active_users: 2 },
     ],
   },
   {
@@ -532,7 +532,7 @@ export const TEST_CASES: TestCase[] = [
       INSERT INTO Employees VALUES (3,'Mila',9,60651),(12,'Annyk',9,55008),(13,'Khali',11,45555),(1,'Kalel',11,21241),(9,'Micha',6,20302),(11,'Jozua',6,20077);
     `,
     solution: `SELECT employee_id FROM Employees WHERE salary < 30000 AND manager_id IS NOT NULL AND manager_id NOT IN (SELECT employee_id FROM Employees) ORDER BY employee_id`,
-    expected: [{ employee_id: 11 }, { employee_id: 1 }],
+    expected: [{ employee_id: 9 }, { employee_id: 11 }],
     ordered: true,
   },
   {

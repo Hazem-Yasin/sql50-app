@@ -9,13 +9,13 @@ A small, static web app for studying LeetCode's **SQL 50** study plan
 (https://leetcode.com/studyplan/top-sql-50/).
 
 - `/concepts`: Catalog index of the 28 SQL concepts, grouped by category.
-- `/concepts/[slug]`: Dedicated page for each SQL concept with interactive 3D visual simulation,
-  in-depth explanation, example SQL, common pitfalls, prerequisites, and problem links.
+- `/concepts/[slug]`: Dedicated page for each SQL concept with an animated ERD, a 3D view,
+  explanations, example SQL, common pitfalls, prerequisites, and problem links.
 - `/playground`: Interactive 3D SQL Sandbox allowing users to switch scenarios (Self Join,
   Inner Join, Cross Join, Group By & Having, Window/Ranking, Filtering), adjust camera views,
   and inspect 3D data transformations and output platforms in real time.
 - `/problems` and `/problems/[id]`: The 50 problems, grouped like the study plan, each with a
-  PostgreSQL solution and the concepts it needs.
+  PostgreSQL solution, concepts it needs, and an animated ERD from the problem fixture.
 - `/`: Home page with stats and links.
 - `/certificate`: Browser-only certificate studio for a self-reported SQL 50 milestone; the
   editable animation scene is generated separately by `blender/certificate.py`.

@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
-import { ConceptScenario } from "./concept-scenarios";
-import { buildErdLayout, colY, ERD, ErdBox } from "./erd-layout";
-import { CellValue } from "./types";
+import { useEffect, useMemo, useState } from "react";
+import type { ConceptScenario } from "./concept-scenarios";
+import { buildErdLayout, colY, ERD, type ErdBox } from "./erd-layout";
+import type { CellValue } from "./types";
 
 interface ErdViewerProps {
   scenario: ConceptScenario;
@@ -24,11 +24,19 @@ function edgePath(a: ErdBox, ay: number, b: ErdBox, by: number): string {
   const bLeftOfA = b.x + b.w <= a.x;
   if (a === b) {
     const x = a.x + a.w;
-    return `M ${x} ${ay} C ${x + 50} ${ay}, ${x + 50} ${by}, ${x} ${by}`;
+    return `M ${x} ${ay} C ${x + 48} ${ay - (ay === by ? 15 : 0)}, ${x + 48} ${by + (ay === by ? 15 : 0)}, ${x} ${by}`;
   }
   const x1 = aLeftOfB ? a.x + a.w : bLeftOfA ? a.x : a.x + a.w;
   const x2 = aLeftOfB ? b.x : bLeftOfA ? b.x + b.w : b.x + b.w;
-  const dx = Math.max(40, Math.abs(x2 - x1) / 2) * (x2 >= x1 ? 1 : -1);
+  const gap = Math.abs(x2 - x1);
+  const direction = x2 >= x1 ? 1 : -1;
+  if (gap > ERD.gapX + 1) {
+    // Route over intervening tables rather than through their headers or rows.
+    const bend = direction * 18;
+    const top = 14;
+    return `M ${x1} ${ay} Q ${x1 + bend} ${ay} ${x1 + bend} ${ay - 14} V ${top + 8} Q ${x1 + bend} ${top} ${x1 + 2 * bend} ${top} H ${x2 - 2 * bend} Q ${x2 - bend} ${top} ${x2 - bend} ${top + 8} V ${by - 14} Q ${x2 - bend} ${by} ${x2} ${by}`;
+  }
+  const dx = Math.max(40, gap / 2) * direction;
   return `M ${x1} ${ay} C ${x1 + dx} ${ay}, ${x2 - dx} ${by}, ${x2} ${by}`;
 }
 
@@ -37,70 +45,80 @@ export function ErdViewer({ scenario }: ErdViewerProps) {
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
 
-  useEffect(() => {
-    if (!playing) return;
-    const id = window.setInterval(() => {
-      setStep((s) => {
-        if (s >= scenario.steps.length - 1) {
-          setPlaying(false);
-          return s;
-        }
-        return s + 1;
-      });
-    }, 2200);
-    return () => window.clearInterval(id);
-  }, [playing, scenario.steps.length]);
+  const last = scenario.steps.length - 1;
+  const index = Math.min(step, last);
+  const current = scenario.steps[index];
+  const isPlaying = playing && index < last;
 
-  const current = scenario.steps[Math.min(step, scenario.steps.length - 1)];
+  useEffect(() => {
+    if (!isPlaying) return;
+    const id = window.setTimeout(() => setStep(index + 1), 1800);
+    return () => window.clearTimeout(id);
+  }, [index, isPlaying]);
+
+  function goTo(next: number) {
+    setPlaying(false);
+    setStep(next);
+  }
+
+  if (!current) return null;
   const active = new Set(current.activeRowIds ?? []);
   if (current.matchedRowPair) current.matchedRowPair.forEach((id) => active.add(id));
   const rejected = current.passedCondition === false;
-  const rowColor = rejected ? RED : current.matchedRowPair ? GREEN : AMBER;
+  const rowColor = rejected ? RED : current.matchedRowPair || current.passedCondition ? GREEN : AMBER;
   const resultRows = current.resultRowsSnapshot ?? [];
+  const resultBox = layout.boxes.find((b) => b.isResult);
 
-  // locate a source row inside the drawn boxes
-  const rowPos = (rowId: string): { box: ErdBox; y: number } | null => {
+  function sourcePreview(box: ErdBox) {
+    if (box.rows.length <= ERD.maxRows) return box.rows;
+    const selected = box.rows.filter((row) => active.has(row.id)).slice(0, ERD.maxRows);
+    const ids = new Set(selected.map((row) => row.id));
+    for (const row of box.rows) {
+      if (ids.size === ERD.maxRows) break;
+      ids.add(row.id);
+    }
+    return box.rows.filter((row) => ids.has(row.id));
+  }
+
+  function rowPos(rowId: string): { box: ErdBox; y: number } | null {
     for (const b of layout.boxes) {
-      const i = b.rows.findIndex((r) => r.id === rowId);
-      if (i >= 0 && i < ERD.maxRows) {
+      const i = sourcePreview(b).findIndex((r) => r.id === rowId);
+      if (i >= 0) {
         const y = b.y + ERD.headH + b.columns.length * ERD.colH + 10 + i * ERD.rowH + ERD.rowH / 2;
         return { box: b, y };
       }
     }
     return null;
-  };
+  }
 
-  const resultBox = layout.boxes.find((b) => b.isResult);
   const pair = current.matchedRowPair?.map(rowPos);
   const boxByKey = (k: string) => layout.boxes.find((b) => b.key === k)!;
 
   return (
-    <div className="sql3d-container">
+    <section className="sql3d-container erd-viewer" aria-label="Animated ERD player">
       <div className="sql3d-header">
         <div className="sql3d-title-group">
           <span className="sql3d-status-dot" />
-          <h3 className="sql3d-title">ERD view: {scenario.title}</h3>
+          <h3 className="sql3d-title">{scenario.title.replace(/^3D Visual Simulation: /, "")}</h3>
         </div>
+        <span className="erd-count">Step {index + 1} of {last + 1}</span>
       </div>
-      <div className="sql3d-viewport" style={{ height: "auto", overflowX: "auto" }}>
+      <div className="erd-diagram" tabIndex={0} role="group" aria-label="Schema diagram; scroll horizontally if needed">
         <svg
+          role="img"
+          aria-label={`Query diagram with ${scenario.tables.map((table) => table.name).join(", ")}${resultBox ? " and Result" : ""}`}
           viewBox={`0 0 ${layout.width} ${layout.height}`}
           style={{
             display: "block",
             margin: "0 auto",
             width: "100%",
             maxWidth: layout.width,
+            minWidth: Math.ceil(layout.width * 0.82),
             height: "auto",
             fontFamily: "ui-monospace, monospace",
           }}
         >
-          <defs>
-            <marker id="erd-many" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-              <path d="M0,0 L10,5 L0,10" fill="none" stroke="#64748b" strokeWidth="1.5" />
-            </marker>
-          </defs>
-
-          {/* foreign key relations */}
+          {/* Schema relationships and query comparisons use different colors. */}
           {layout.relations.map((r, i) => {
             const a = boxByKey(r.from);
             const b = boxByKey(r.to);
@@ -109,27 +127,31 @@ export function ErdViewer({ scenario }: ErdViewerProps) {
             return (
               <path
                 key={i}
+                className={r.kind === "query" ? "erd-query-edge" : "erd-key-edge"}
                 d={edgePath(a, colY(a, ai), b, colY(b, bi))}
                 fill="none"
-                stroke="#64748b"
-                strokeWidth="1.6"
-                strokeDasharray="5 4"
-                markerEnd="url(#erd-many)"
-              />
+                stroke={r.kind === "query" ? "#60a5fa" : "#94a3b8"}
+                strokeWidth="1.8"
+                strokeDasharray={r.kind === "query" ? "6 4" : undefined}
+              >
+                <title>{a.title}.{r.fromCol} → {b.title}.{r.toCol}</title>
+              </path>
             );
           })}
 
           {/* table boxes */}
           {layout.boxes.map((b) => {
             const rowsTop = b.y + ERD.headH + b.columns.length * ERD.colH + 10;
-            const rows = b.isResult ? [] : b.rows.slice(0, ERD.maxRows);
+            const rows = b.isResult ? resultRows : b.rows;
+            const cap = b.isResult ? ERD.maxResultRows : ERD.maxRows;
+            const visibleRows = b.isResult ? rows.slice(-cap) : sourcePreview(b);
             return (
               <g key={b.key}>
                 <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="8" fill="#0f172a" stroke={b.color} strokeWidth="1.6" />
                 <path
                   d={`M ${b.x} ${b.y + ERD.headH} V ${b.y + 8} Q ${b.x} ${b.y} ${b.x + 8} ${b.y} H ${b.x + b.w - 8} Q ${b.x + b.w} ${b.y} ${b.x + b.w} ${b.y + 8} V ${b.y + ERD.headH} Z`}
                   fill={b.color}
-                  opacity="0.85"
+                  opacity="0.32"
                 />
                 <text x={b.x + 12} y={b.y + 22} fontSize="13" fontWeight="700" fill="#fff">
                   {b.title.length > 28 ? b.title.slice(0, 27) + "…" : b.title}
@@ -141,8 +163,8 @@ export function ErdViewer({ scenario }: ErdViewerProps) {
                       {c.isPrimary ? "PK " : c.isForeign ? "FK " : ""}
                       {c.name}
                     </text>
-                    <text x={b.x + b.w - 12} y={colY(b, i) + 4} fontSize="10" fill="#64748b" textAnchor="end">
-                      {c.type}
+                    <text x={b.x + b.w - 12} y={colY(b, i) + 4} fontSize="10" fill="#9aafc5" textAnchor="end">
+                      {c.sqlType ?? c.type}
                     </text>
                   </g>
                 ))}
@@ -150,30 +172,34 @@ export function ErdViewer({ scenario }: ErdViewerProps) {
                 {rows.length > 0 && (
                   <line x1={b.x + 8} x2={b.x + b.w - 8} y1={rowsTop - 5} y2={rowsTop - 5} stroke="#1e293b" />
                 )}
-                {rows.map((r, i) => {
+                {visibleRows.map((r, i) => {
                   const y = rowsTop + i * ERD.rowH;
-                  const on = active.has(r.id);
+                  const on = b.isResult || active.has(r.id);
+                  const color = b.isResult ? GREEN : rowColor;
+                  const text = b.columns.map((c) => fmt(r.values[c.name])).join(" · ");
                   return (
-                    <g key={r.id}>
+                    <g key={r.id} className={b.isResult ? "erd-result-row" : undefined}>
+                      <title>{b.columns.map((c) => `${c.name}: ${r.values[c.name] ?? "NULL"}`).join(" · ")}</title>
                       <rect
+                        className="erd-row-highlight"
                         x={b.x + 4}
                         y={y}
                         width={b.w - 8}
                         height={ERD.rowH - 2}
                         rx="4"
-                        fill={on ? rowColor : "transparent"}
+                        fill={on ? color : "transparent"}
                         fillOpacity={on ? 0.28 : 1}
-                        stroke={on ? rowColor : "none"}
+                        stroke={on ? color : "none"}
                       />
                       <text x={b.x + 10} y={y + 13} fontSize="10.5" fill={on ? "#fff" : "#94a3b8"}>
-                        {b.columns.map((c) => fmt(r.values[c.name])).join(" · ")}
+                        {text.length > 32 ? text.slice(0, 31) + "…" : text}
                       </text>
                     </g>
                   );
                 })}
-                {!b.isResult && b.rows.length > ERD.maxRows && (
-                  <text x={b.x + 10} y={rowsTop + ERD.maxRows * ERD.rowH + 12} fontSize="10" fill="#64748b">
-                    + {b.rows.length - ERD.maxRows} more rows
+                {rows.length > cap && (
+                  <text x={b.x + 10} y={rowsTop + cap * ERD.rowH + 12} fontSize="10" fill="#94a3b8">
+                    {b.isResult ? `Last ${cap} of ${rows.length} rows` : `+ ${rows.length - cap} more rows`}
                   </text>
                 )}
               </g>
@@ -183,65 +209,46 @@ export function ErdViewer({ scenario }: ErdViewerProps) {
           {/* match link between two matched rows */}
           {pair && pair.length === 2 && pair[0] && pair[1] && (
             <path
+              key={index}
+              className="erd-match-link"
               d={edgePath(pair[0].box, pair[0].y, pair[1].box, pair[1].y)}
+              pathLength={1}
               fill="none"
-              stroke={GREEN}
+              stroke={rejected ? RED : GREEN}
               strokeWidth="2.4"
             />
           )}
 
-          {/* result rows listed under the Result box */}
-          {resultBox &&
-            resultRows.slice(-ERD.maxRows).map((r, i) => {
-              const y = resultBox.y + resultBox.h + 6 + i * ERD.rowH;
-              return (
-                <g key={r.id}>
-                  <rect
-                    x={resultBox.x + 4}
-                    y={y}
-                    width={resultBox.w - 8}
-                    height={ERD.rowH - 2}
-                    rx="4"
-                    fill={GREEN}
-                    fillOpacity={0.22}
-                    stroke={GREEN}
-                  />
-                  <text x={resultBox.x + 10} y={y + 13} fontSize="10.5" fill="#fff">
-                    {resultBox.columns.map((c) => fmt(r.values[c.name])).join(" · ")}
-                  </text>
-                </g>
-              );
-            })}
         </svg>
       </div>
+      {layout.relations.length > 0 && (
+        <p className="erd-legend">
+          {layout.relations.some((r) => r.kind === "foreign-key") && <span>Solid: foreign key</span>}
+          {layout.relations.some((r) => r.kind === "query") && <span>Dashed: query comparison</span>}
+        </p>
+      )}
 
-      <div className="sql3d-narration-box">
-        <div className="sql3d-narration-header">
-          <h4 className="sql3d-step-title">{current.title}</h4>
-          {current.sqlSnippet && <code className="sql3d-sql-snippet">{current.sqlSnippet}</code>}
-        </div>
+      <div className="sql3d-narration-box" aria-live={isPlaying ? "off" : "polite"}>
+        <h4 className="sql3d-step-title">{current.title}</h4>
         <p className="sql3d-narration-text">{current.narration}</p>
+        {current.sqlSnippet && <pre className="erd-sql"><code>{current.sqlSnippet}</code></pre>}
       </div>
       <div className="sql3d-controls-bar">
         <div className="sql3d-btn-group">
-          <button className="sql3d-btn" onClick={() => setStep(0)}>
-            Restart
-          </button>
-          <button className="sql3d-btn" disabled={step === 0} onClick={() => setStep((s) => Math.max(0, s - 1))}>
-            Prev
-          </button>
-          <button className="sql3d-btn sql3d-btn-primary" onClick={() => setPlaying((p) => !p)}>
-            {playing ? "Pause" : "Play"}
-          </button>
-          <button
-            className="sql3d-btn"
-            disabled={step >= scenario.steps.length - 1}
-            onClick={() => setStep((s) => Math.min(scenario.steps.length - 1, s + 1))}
-          >
-            Next
-          </button>
+          <button type="button" className="sql3d-btn" onClick={() => goTo(0)}>Restart</button>
+          <button type="button" className="sql3d-btn" disabled={index === 0} onClick={() => goTo(index - 1)}>Prev</button>
+          <button type="button" className="sql3d-btn sql3d-btn-primary" disabled={last === 0} onClick={() => {
+            if (isPlaying) setPlaying(false);
+            else {
+              if (index === last) setStep(0);
+              setPlaying(true);
+            }
+          }}>{isPlaying ? "Pause" : index === last ? "Replay" : "Play"}</button>
+          <button type="button" className="sql3d-btn" disabled={index === last} onClick={() => goTo(index + 1)}>Next</button>
         </div>
+        <input className="erd-scrubber" type="range" min={1} max={last + 1} value={index + 1}
+          disabled={last === 0} aria-label="ERD playback step" onChange={(event) => goTo(Number(event.target.value) - 1)} />
       </div>
-    </div>
+    </section>
   );
 }

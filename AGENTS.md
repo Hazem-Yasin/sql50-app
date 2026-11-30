@@ -14,8 +14,8 @@ A static PostgreSQL learning workspace with LeetCode's **SQL 50** study plan
 - `/playground`: Interactive 3D SQL Sandbox allowing users to switch scenarios (Self Join,
   Inner Join, Cross Join, Group By & Having, Window/Ranking, Filtering), adjust camera views,
   and inspect 3D data transformations and output platforms in real time.
-- `/problems` and `/problems/[id]`: The 50 problems, grouped like the study plan, each with a
-  bilingual explanations of the task and an ERD from the problem fixture. The reference solution
+- `/problems` and `/problems/[id]`: The 50 problems in a shared folder sidebar grouped like the
+  study plan, each with bilingual explanations and an ERD from the problem fixture. The reference solution
   and walkthrough are hidden until the learner reveals them.
 - `/certificate`: A browser-only SQL fundamentals quiz unlocks the self-reported milestone studio; the
   editable animation scene is generated separately by `blender/certificate.py`.

@@ -24,7 +24,6 @@
 .skip-link { position: fixed; inset: .5rem auto auto .5rem; z-index: 30; background: var(--bg); padding: .5rem 1rem; transform: translateY(-200%); }
 .skip-link:focus { transform: translateY(0); }
 .container:has(> .course-shell) { max-width: 1500px; }
-.container:has(> .practice-detail) { max-width: 1360px; }
 .course-shell { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: clamp(18px, 2.5vw, 36px); align-items: start; }
 .course-content { min-width: 0; }
 .course-sidebar { position: sticky; top: 84px; min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }

@@ -15,7 +15,7 @@ A modern, static web app designed for mastering SQL concepts and finishing LeetC
 
 ## Completion certificate
 
-Open `/certificate` to preview a personalized, self-reported SQL 50 milestone and download a PNG or a five-second clip. Names and exports stay in the browser. The clip uses MP4 where the browser supports recording it, otherwise WebM. This is not an official LeetCode credential.
+Open `/certificate` to preview a personalized, self-reported SQL 50 milestone and download a PNG or an 11-second clip. The animation assembles the SQL badge from every problem title in study-plan order, then reveals the certificate. Names and exports stay in the browser. The clip uses MP4 where the browser supports recording it, otherwise WebM. This is not an official LeetCode credential.
 
 For an editable 3D version of the animation, see [the Blender scene instructions](blender/README.md).
 

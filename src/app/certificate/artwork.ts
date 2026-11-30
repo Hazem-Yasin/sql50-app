@@ -1,19 +1,16 @@
-export const width = 1200;
-export const height = 900;
-export const duration = 5000;
+import { drawProblemAssembly, type ProblemTitle } from "./animation";
+import { drawBadge } from "./badge";
+import { duration, ease, height, width } from "./motion";
+
 const center = width / 2;
 const mono = 'ui-monospace, Consolas, monospace';
 const serif = 'Georgia, "Times New Roman", serif';
-
-function settle(time: number, start: number, end: number) {
-  const t = Math.max(0, Math.min(1, (time - start) / (end - start)));
-  return 1 - (1 - t) ** 3;
-}
 
 export function drawCertificate(
   ctx: CanvasRenderingContext2D,
   logo: HTMLImageElement,
   name: string,
+  problems: readonly ProblemTitle[],
   time = duration,
 ) {
   const background = ctx.createRadialGradient(center, 265, 10, center, 410, 740);
@@ -56,16 +53,20 @@ export function drawCertificate(
     ctx.letterSpacing = "0px";
   };
 
-  const badge = settle(time, 0, 1450);
-  ctx.save();
-  ctx.globalAlpha = badge;
-  const size = 238 * (0.84 + badge * 0.16);
-  ctx.shadowColor = "#34d8ff75";
-  ctx.shadowBlur = 50;
-  ctx.drawImage(logo, center - size / 2, 252 - size * 0.45 + (1 - badge) * 28, size, size * 0.9);
-  ctx.restore();
+  const intro = ease(time, 0, 440) * (1 - ease(time, 3210, 3990));
+  if (intro > 0) {
+    ctx.save();
+    ctx.globalAlpha = intro;
+    label("THE LEETCODE STUDY PLAN", 105, `600 16px ${mono}`, "#83d8ef", "3px");
+    label("SQL 50", 151, `bold 52px ${serif}`, "#f2f8ff");
+    label("50 PROBLEMS  /  ONE MILESTONE", 793, `600 16px ${mono}`, "#9aafc5", "2px");
+    ctx.restore();
+  }
+  drawProblemAssembly(ctx, problems, time);
+  drawBadge(ctx, logo, time);
+  if (time < 7150) return;
 
-  const title = settle(time, 650, 2050);
+  const title = ease(time, 7150, 8020);
   ctx.save();
   ctx.globalAlpha = title;
   ctx.translate(0, (1 - title) * 16);
@@ -74,7 +75,7 @@ export function drawCertificate(
   label("PRESENTED TO", 508, `600 17px ${mono}`, "#a1b7ce", "3px");
   ctx.restore();
 
-  const reveal = settle(time, 1200, 2750);
+  const reveal = ease(time, 7670, 8660);
   ctx.save();
   ctx.globalAlpha = reveal;
   ctx.translate(0, (1 - reveal) * 20);
@@ -92,5 +93,8 @@ export function drawCertificate(
   ctx.fillRect(324, 643, 552, 2);
   label("Completed the LeetCode SQL 50 study plan", 696, '500 30px "Segoe UI", sans-serif', "#bdd2e6");
   ctx.restore();
+  ctx.save();
+  ctx.globalAlpha = reveal;
   label("PERSONAL ACHIEVEMENT  /  NOT A LEETCODE CREDENTIAL", 808, `500 15px ${mono}`, "#9aafc5", "1px");
+  ctx.restore();
 }

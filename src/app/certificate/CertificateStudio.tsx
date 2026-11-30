@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { drawCertificate, duration, height, width } from "./artwork";
+import type { ProblemTitle } from "./animation";
+import { drawCertificate } from "./artwork";
+import { duration, height, width } from "./motion";
 import { recordCertificate, videoFormat } from "./video";
 import styles from "./certificate.module.css";
 
@@ -16,7 +18,7 @@ function download(blob: Blob, file: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
-export default function CertificateStudio() {
+export default function CertificateStudio({ problems }: { problems: readonly ProblemTitle[] }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const animation = useRef(0);
   const recording = useRef<AbortController | null>(null);
@@ -49,15 +51,15 @@ export default function CertificateStudio() {
   useEffect(() => {
     cancelAnimationFrame(animation.current);
     const ctx = canvas.current?.getContext("2d");
-    if (ctx && logo) drawCertificate(ctx, logo, displayName);
-  }, [logo, displayName]);
+    if (ctx && logo) drawCertificate(ctx, logo, displayName, problems);
+  }, [logo, displayName, problems]);
 
   function replay() {
     const ctx = canvas.current?.getContext("2d");
     if (!ctx || !logo) return;
     cancelAnimationFrame(animation.current);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      drawCertificate(ctx, logo, displayName);
+      drawCertificate(ctx, logo, displayName, problems);
       setStatus("Animation preview is disabled by your reduced-motion preference.");
       return;
     }
@@ -65,7 +67,7 @@ export default function CertificateStudio() {
     const start = performance.now();
     const frame = (now: number) => {
       const time = Math.min(duration, now - start);
-      drawCertificate(ctx, logo, displayName, time);
+      drawCertificate(ctx, logo, displayName, problems, time);
       if (time < duration) animation.current = requestAnimationFrame(frame);
     };
     animation.current = requestAnimationFrame(frame);
@@ -76,7 +78,7 @@ export default function CertificateStudio() {
     const ctx = preview?.getContext("2d");
     if (!preview || !ctx || !logo || !personalized) return;
     cancelAnimationFrame(animation.current);
-    drawCertificate(ctx, logo, personalized);
+    drawCertificate(ctx, logo, personalized, problems);
     preview.toBlob((blob) => {
       if (blob) {
         download(blob, "sql-50-certificate.png");
@@ -92,9 +94,9 @@ export default function CertificateStudio() {
     const controller = new AbortController();
     recording.current = controller;
     setBusy(true);
-    setStatus("Recording the 5-second clip. Keep this tab open.");
+    setStatus(`Recording the ${duration / 1000}-second clip. Keep this tab open.`);
     try {
-      const blob = await recordCertificate(logo, personalized, format, controller.signal);
+      const blob = await recordCertificate(logo, personalized, problems, format, controller.signal);
       if (controller.signal.aborted) return;
       download(blob, `sql-50-achievement.${format.extension}`);
       setStatus(`${format.extension.toUpperCase()} clip downloaded.`);

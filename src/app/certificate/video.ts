@@ -1,4 +1,6 @@
-import { drawCertificate, duration, height, width } from "./artwork";
+import type { ProblemTitle } from "./animation";
+import { drawCertificate } from "./artwork";
+import { duration, height, width } from "./motion";
 
 interface VideoFormat {
   mimeType: string;
@@ -16,14 +18,20 @@ export function videoFormat(): VideoFormat | null {
   return formats.find(({ mimeType }) => MediaRecorder.isTypeSupported(mimeType)) ?? null;
 }
 
-export function recordCertificate(logo: HTMLImageElement, name: string, format: VideoFormat, signal: AbortSignal) {
+export function recordCertificate(
+  logo: HTMLImageElement,
+  name: string,
+  problems: readonly ProblemTitle[],
+  format: VideoFormat,
+  signal: AbortSignal,
+) {
   signal.throwIfAborted();
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas is unavailable");
-  drawCertificate(ctx, logo, name, 0);
+  drawCertificate(ctx, logo, name, problems, 0);
   const stream = canvas.captureStream(30);
   return new Promise<Blob>((resolve, reject) => {
     let frame = 0;
@@ -58,7 +66,7 @@ export function recordCertificate(logo: HTMLImageElement, name: string, format: 
     const start = performance.now();
     const paint = (now: number) => {
       const time = Math.min(duration, now - start);
-      drawCertificate(ctx, logo, name, time);
+      drawCertificate(ctx, logo, name, problems, time);
       if (time < duration) frame = requestAnimationFrame(paint);
       else if (recorder.state !== "inactive") recorder.stop();
     };

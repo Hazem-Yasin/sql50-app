@@ -15,6 +15,8 @@ A hands-on PostgreSQL course, with LeetCode's [SQL 50](https://leetcode.com/stud
 
 ## Practice and progress
 
+In any 2D ERD, click a table header, column, or row for details. The inspector highlights the relationships or row flows shown in that step. Locked problems still show only sample inputs, and animation effects respect reduced motion.
+
 Before the certificate, practice at your own pace: the `INNER JOIN`, `LEFT JOIN`, and `GROUP BY and HAVING` lessons include inline prediction questions. In any SQL 50 problem, open **Practice SQL** and use **Check my query** to compare your work with a fresh copy of the sample, without creating the larger lab or revealing the solution. A sample pass is not LeetCode acceptance.
 
 **Continue learning** remembers your last lesson. Lessons you mark as reviewed and problems that pass a sample check are counted separately in the folder sidebar. Progress stays in the current browser; no sign-up, sign-in, or sync.

@@ -416,6 +416,23 @@ tr:last-child td {
 .erd-viewer .sql3d-btn-group { flex-wrap: wrap; }
 .erd-diagram { overflow-x: auto; background: #060911; }
 .erd-diagram:focus-visible { outline: 2px solid #38bdf8; outline-offset: -2px; }
+.erd-pick { cursor: pointer; }
+.erd-pick-target { fill: transparent; }
+.erd-pick:hover > .erd-pick-target { fill: #e2e8f01c; }
+.erd-pick[data-related="true"] > .erd-pick-target { stroke: #a78bfa; }
+.erd-pick[aria-pressed="true"] > .erd-pick-target { fill: #a78bfa33; stroke: #c4b5fd; stroke-width: 2; }
+.erd-pick:focus-visible > .erd-pick-target { stroke: #fff; stroke-width: 2; }
+.erd-step-flash { opacity: 0; pointer-events: none; }
+.erd-match-link, .erd-flow-arrow { pointer-events: none; }
+.erd-viewer [data-inspected="true"] { stroke: #c4b5fd; stroke-width: 3; }
+.erd-flow-arrow[data-inspected="true"] { stroke: #67e8f9; }
+.erd-inspector { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; padding: 10px 16px; background: #0b1220; color: #cbd5e1; border-top: 1px solid #253349; font-size: .86rem; }
+.erd-inspector > div { min-width: 0; overflow-wrap: anywhere; }
+.erd-inspector p { margin: 0; }
+.erd-inspector dl { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: .5rem 0 0; }
+.erd-inspector dt { color: #a5b7ce; font-size: .75rem; }
+.erd-inspector dd { margin: 0; font-family: ui-monospace, monospace; }
+.erd-inspector ul { margin: .5rem 0 0; }
 .erd-count, .erd-legend { color: #a5b7ce; font-size: .8rem; }
 .erd-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 6px 16px; background: #060911; }
 .erd-flow-key { color: #67e8f9; }
@@ -440,8 +457,12 @@ tr:last-child td {
   .erd-row-highlight { transition: fill .25s, stroke .25s; }
   .erd-result-row { animation: erd-row-in .32s ease-out both; }
   .erd-match-link, .erd-flow-arrow { stroke-dasharray: 1; animation: erd-link-in .45s ease-out both; }
+  .erd-pick[aria-pressed="true"] > .erd-pick-target { animation: erd-pick-in .38s ease-out; }
+  .erd-step-flash { animation: erd-step-flash .45s ease-out; }
   @keyframes erd-row-in { from { opacity: 0; transform: translateY(-4px); } }
   @keyframes erd-link-in { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes erd-pick-in { from { fill: #c4b5fd80; } }
+  @keyframes erd-step-flash { from { opacity: .42; } to { opacity: 0; } }
 }
 
 /* 3D SQL Engine Viewport and Controls */

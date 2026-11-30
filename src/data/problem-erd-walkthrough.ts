@@ -115,6 +115,8 @@ export function problemErdWalkthrough(id: number, tables: TableSchema[], result:
       const alice = rows("Students", { student_id: 1 });
       const math = rows("Subjects", { subject_name: "Math" });
       const exams = rows("Examinations", { student_id: 1, subject_name: "Math" });
+      const bob = rows("Students", { student_id: 2 });
+      const bobMath = matching(result, { student_id: 2, subject_name: "Math" })[0];
       return [{
         type: "JOIN_MATCH",
         title: "Form every student–subject pair",
@@ -133,8 +135,8 @@ export function problemErdWalkthrough(id: number, tables: TableSchema[], result:
         title: "Count matching exams; keep zeroes",
         narration: "Bob and Math survive the left join with NULL on the Examinations side. COUNT(e.subject_name) returns zero rather than counting that placeholder row.",
         sqlSnippet: "COUNT(e.subject_name) AS attended_exams",
-        activeRowIds: ids([...rows("Students", { student_id: 2 }), ...math]),
-        resultRowsSnapshot: result.filter((r) => r.values.student_id === 1 || r.values.student_id === 2),
+        resultRowsSnapshot: [bobMath],
+        resultFlow: [{ sourceRowIds: ids([...bob, ...math]), resultRowId: bobMath.id }],
       }];
     }
     case 570: {
@@ -156,6 +158,8 @@ export function problemErdWalkthrough(id: number, tables: TableSchema[], result:
     }
     case 1934: {
       const example = { user_id: 2 };
+      const requests = rows("Confirmations", example);
+      const shown = result.filter((r) => r.values.user_id === 2 || r.values.user_id === 6);
       return [{
         type: "JOIN_MATCH",
         title: "Match confirmations to signups",
@@ -168,8 +172,14 @@ export function problemErdWalkthrough(id: number, tables: TableSchema[], result:
         title: "Average the indicators 1 and 0",
         narration: "Confirmed means 1 and timeout means 0. User 2 averages (1 + 0) / 2 = 0.50. User 6 has no non-NULL indicator, so COALESCE gives 0.00.",
         sqlSnippet: "ROUND(COALESCE(AVG((c.action = 'confirmed')::int), 0), 2)",
-        activeRowIds: ids([...rows("Signups", { user_id: 6 }), ...rows("Confirmations", example)]),
-        resultRowsSnapshot: result.filter((r) => r.values.user_id === 2 || r.values.user_id === 6),
+        resultRowsSnapshot: shown,
+        resultFlow: shown.map((output) => ({
+          sourceRowIds: ids([
+            ...rows("Signups", { user_id: output.values.user_id }),
+            ...(output.values.user_id === 2 ? requests : []),
+          ]),
+          resultRowId: output.id,
+        })),
       }];
     }
     case 1251: {
@@ -207,6 +217,22 @@ export function problemErdWalkthrough(id: number, tables: TableSchema[], result:
         resultRowsSnapshot: matching(result, project),
       }];
     }
+    case 2356:
+      return result.map((output, index): Step => {
+        const teacherId = output.values.teacher_id;
+        const group = rows("Teacher", { teacher_id: teacherId });
+        const subjects = [...new Set(group.map((row) => row.values.subject_id))];
+        return {
+          type: "AGGREGATE_COLLAPSE",
+          title: `Count distinct subjects for teacher ${teacherId}`,
+          narration: teacherId === 1
+            ? "Subject 2 appears in two departments but counts once. Subjects 2 and 3 give a total of 2."
+            : `This teacher has ${subjects.length} distinct subjects: ${subjects.join(", ")}. The group contributes one result row.`,
+          sqlSnippet: "COUNT(DISTINCT subject_id) AS cnt",
+          resultRowsSnapshot: result.slice(0, index + 1),
+          resultFlow: [{ sourceRowIds: ids(group), resultRowId: output.id }],
+        };
+      });
     case 180:
       return [{
         type: "JOIN_MATCH",
@@ -238,6 +264,7 @@ export function problemErdWalkthrough(id: number, tables: TableSchema[], result:
           sqlSnippet: "UPPER(LEFT(name, 1)) || LOWER(SUBSTRING(name FROM 2))",
           activeRowIds: [row.id],
           resultRowsSnapshot: result.slice(0, i + 1),
+          resultFlow: [{ sourceRowIds: [row.id], resultRowId: result[i].id }],
         };
       });
     }

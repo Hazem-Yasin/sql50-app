@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import type { ConceptScenario } from "./concept-scenarios";
 import { buildErdLayout, colY, ERD, type ErdBox } from "./erd-layout";
 import type { CellValue } from "./types";
 
 interface ErdViewerProps {
   scenario: ConceptScenario;
+  previewOnly?: boolean;
 }
 
 const GREEN = "#10b981";
@@ -40,8 +41,9 @@ function edgePath(a: ErdBox, ay: number, b: ErdBox, by: number): string {
   return `M ${x1} ${ay} C ${x1 + dx} ${ay}, ${x2 - dx} ${by}, ${x2} ${by}`;
 }
 
-export function ErdViewer({ scenario }: ErdViewerProps) {
+export function ErdViewer({ scenario, previewOnly = false }: ErdViewerProps) {
   const layout = useMemo(() => buildErdLayout(scenario), [scenario]);
+  const arrowId = useId();
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
 
@@ -64,10 +66,12 @@ export function ErdViewer({ scenario }: ErdViewerProps) {
   if (!current) return null;
   const active = new Set(current.activeRowIds ?? []);
   if (current.matchedRowPair) current.matchedRowPair.forEach((id) => active.add(id));
+  current.resultFlow?.forEach(({ sourceRowIds }) => sourceRowIds.forEach((id) => active.add(id)));
   const rejected = current.passedCondition === false;
   const rowColor = rejected ? RED : current.matchedRowPair || current.passedCondition ? GREEN : AMBER;
   const resultRows = current.resultRowsSnapshot ?? [];
   const resultBox = layout.boxes.find((b) => b.isResult);
+  const visibleResults = resultRows.slice(-ERD.maxResultRows);
 
   function sourcePreview(box: ErdBox) {
     if (box.rows.length <= ERD.maxRows) return box.rows;
@@ -92,16 +96,37 @@ export function ErdViewer({ scenario }: ErdViewerProps) {
   }
 
   const pair = current.matchedRowPair?.map(rowPos);
+  const leftRow = pair?.[0];
+  const rightRow = pair?.[1];
+  const previousResults = new Set(scenario.steps[index - 1]?.resultRowsSnapshot?.map((row) => row.id));
+  const hasNewResults = resultRows.some((row) => !previousResults.has(row.id));
+  const flowPaths: { key: string; path: string; label: string }[] = [];
+  if (!previewOnly && resultBox && current.resultFlow) {
+    for (const { sourceRowIds, resultRowId } of current.resultFlow) {
+      const i = visibleResults.findIndex((row) => row.id === resultRowId);
+      if (i < 0) continue;
+      const y = resultBox.y + ERD.headH + resultBox.columns.length * ERD.colH + 10 + (i + .5) * ERD.rowH;
+      for (const id of sourceRowIds) {
+        const source = rowPos(id);
+        if (source) flowPaths.push({ key: `${id}-${resultRowId}`, path: edgePath(source.box, source.y, resultBox, y), label: `${source.box.title} sample row contributes to this result row` });
+      }
+    }
+  } else if (!previewOnly && resultBox && hasNewResults) {
+    // No row-level provenance was authored for this step: show a table-level flow only.
+    for (const box of layout.boxes.filter((b) => !b.isResult)) {
+      flowPaths.push({ key: box.key, path: edgePath(box, box.y + ERD.headH / 2, resultBox, resultBox.y + ERD.headH / 2), label: `${box.title} is an input to this query result` });
+    }
+  }
   const boxByKey = (k: string) => layout.boxes.find((b) => b.key === k)!;
 
   return (
-    <section className="sql3d-container erd-viewer" aria-label="Animated ERD player">
+    <section className="sql3d-container erd-viewer" aria-label={previewOnly ? "Sample table preview" : "Animated ERD player"}>
       <div className="sql3d-header">
         <div className="sql3d-title-group">
-          <span className="sql3d-status-dot" />
+          {!previewOnly && <span className="sql3d-status-dot" />}
           <h3 className="sql3d-title">{scenario.title.replace(/^3D Visual Simulation: /, "")}</h3>
         </div>
-        <span className="erd-count">Step {index + 1} of {last + 1}</span>
+        <span className="erd-count">{previewOnly ? "Sample tables only" : `Step ${index + 1} of ${last + 1}`}</span>
       </div>
       <div className="erd-diagram" tabIndex={0} role="group" aria-label="Schema diagram; scroll horizontally if needed">
         <svg
@@ -118,6 +143,11 @@ export function ErdViewer({ scenario }: ErdViewerProps) {
             fontFamily: "ui-monospace, monospace",
           }}
         >
+          {flowPaths.length > 0 && <defs>
+            <marker id={arrowId} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 1 L 9 5 L 0 9 Z" fill="#22d3ee" />
+            </marker>
+          </defs>}
           {/* Schema relationships and query comparisons use different colors. */}
           {layout.relations.map((r, i) => {
             const a = boxByKey(r.from);
@@ -207,48 +237,59 @@ export function ErdViewer({ scenario }: ErdViewerProps) {
           })}
 
           {/* match link between two matched rows */}
-          {pair && pair.length === 2 && pair[0] && pair[1] && (
+           {leftRow && rightRow && (
             <path
               key={index}
               className="erd-match-link"
-              d={edgePath(pair[0].box, pair[0].y, pair[1].box, pair[1].y)}
+              d={edgePath(leftRow.box, leftRow.y, rightRow.box, rightRow.y)}
               pathLength={1}
               fill="none"
               stroke={rejected ? RED : GREEN}
               strokeWidth="2.4"
             />
           )}
-
+          {flowPaths.map(({ key, path, label }) => (
+            <path key={`${index}-${key}`} className="erd-flow-arrow" d={path} pathLength={1}
+              fill="none" stroke="#22d3ee" strokeWidth="2.4" markerEnd={`url(#${arrowId})`}>
+              <title>{label}</title>
+            </path>
+          ))}
         </svg>
       </div>
-      {layout.relations.length > 0 && (
+      {!previewOnly && (layout.relations.length > 0 || (leftRow && rightRow) || flowPaths.length > 0) && (
         <p className="erd-legend">
           {layout.relations.some((r) => r.kind === "foreign-key") && <span>Solid: foreign key</span>}
           {layout.relations.some((r) => r.kind === "query") && <span>Dashed: query comparison</span>}
+          {leftRow && rightRow && <span>{rejected ? "Red: rows compared, no match" : "Green: rows paired in this step"}</span>}
+          {flowPaths.length > 0 && <span className="erd-flow-key">Cyan arrows: {current.resultFlow ? "sample rows contributing to an output row" : "input tables → query result"}</span>}
         </p>
       )}
 
-      <div className="sql3d-narration-box" aria-live={isPlaying ? "off" : "polite"}>
-        <h4 className="sql3d-step-title">{current.title}</h4>
-        <p className="sql3d-narration-text">{current.narration}</p>
-        {current.sqlSnippet && <pre className="erd-sql"><code>{current.sqlSnippet}</code></pre>}
-      </div>
-      <div className="sql3d-controls-bar">
-        <div className="sql3d-btn-group">
-          <button type="button" className="sql3d-btn" onClick={() => goTo(0)}>Restart</button>
-          <button type="button" className="sql3d-btn" disabled={index === 0} onClick={() => goTo(index - 1)}>Prev</button>
-          <button type="button" className="sql3d-btn sql3d-btn-primary" disabled={last === 0} onClick={() => {
-            if (isPlaying) setPlaying(false);
-            else {
-              if (index === last) setStep(0);
-              setPlaying(true);
-            }
-          }}>{isPlaying ? "Pause" : index === last ? "Replay" : "Play"}</button>
-          <button type="button" className="sql3d-btn" disabled={index === last} onClick={() => goTo(index + 1)}>Next</button>
-        </div>
-        <input className="erd-scrubber" type="range" min={1} max={last + 1} value={index + 1}
-          disabled={last === 0} aria-label="ERD playback step" onChange={(event) => goTo(Number(event.target.value) - 1)} />
-      </div>
+      {!previewOnly && (
+        <>
+          <div className="sql3d-narration-box" aria-live={isPlaying ? "off" : "polite"}>
+            <h4 className="sql3d-step-title">{current.title}</h4>
+            <p className="sql3d-narration-text">{current.narration}</p>
+            {current.sqlSnippet && <pre className="erd-sql"><code>{current.sqlSnippet}</code></pre>}
+          </div>
+          <div className="sql3d-controls-bar">
+            <div className="sql3d-btn-group">
+              <button type="button" className="sql3d-btn" onClick={() => goTo(0)}>Restart</button>
+              <button type="button" className="sql3d-btn" disabled={index === 0} onClick={() => goTo(index - 1)}>Prev</button>
+              <button type="button" className="sql3d-btn sql3d-btn-primary" disabled={last === 0} onClick={() => {
+                if (isPlaying) setPlaying(false);
+                else {
+                  if (index === last) setStep(0);
+                  setPlaying(true);
+                }
+              }}>{isPlaying ? "Pause" : index === last ? "Replay" : "Play"}</button>
+              <button type="button" className="sql3d-btn" disabled={index === last} onClick={() => goTo(index + 1)}>Next</button>
+            </div>
+            <input className="erd-scrubber" type="range" min={1} max={last + 1} value={index + 1}
+              disabled={last === 0} aria-label="ERD playback step" onChange={(event) => goTo(Number(event.target.value) - 1)} />
+          </div>
+        </>
+      )}
     </section>
   );
 }

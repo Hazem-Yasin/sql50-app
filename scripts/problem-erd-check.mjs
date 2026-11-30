@@ -104,6 +104,20 @@ try {
       for (const row of step.resultRowsSnapshot ?? []) {
         assert.deepEqual(row, final.find((r) => r.id === row.id), `${problem.id}: inconsistent result preview`);
       }
+      for (const flow of step.resultFlow ?? []) {
+        assert.ok(step.resultRowsSnapshot?.some((row) => row.id === flow.resultRowId), `${problem.id}: missing flow target`);
+        assert.ok(flow.sourceRowIds.length && flow.sourceRowIds.every((id) => rowIds.has(id)), `${problem.id}: invalid flow source`);
+      }
+    }
+    if (problem.id === 2356) {
+      const flows = scenario.steps.flatMap((step) => step.resultFlow ?? []);
+      assert.deepEqual(flows.map((flow) => flow.sourceRowIds.length), [3, 4]);
+      for (const flow of flows) {
+        const output = final.find((row) => row.id === flow.resultRowId).values;
+        const inputs = scenario.tables[0].rows.filter((row) => flow.sourceRowIds.includes(row.id));
+        assert.ok(inputs.every((row) => row.values.teacher_id === output.teacher_id));
+        assert.equal(new Set(inputs.map((row) => row.values.subject_id)).size, output.cnt);
+      }
     }
     const expected = final.map((row) => row.values);
     assert.deepEqual(expected, fixture.expected, `${problem.id}: expected sample output`);

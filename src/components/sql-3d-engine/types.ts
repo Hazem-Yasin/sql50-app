@@ -42,6 +42,8 @@ export interface ExecutionStep {
   activeTable?: string;
   activeRowIds?: string[];
   matchedRowPair?: [string, string]; // [leftRowId, rightRowId]
+  /** Optional, explicitly illustrated input rows for an output row in this step. */
+  resultFlow?: { sourceRowIds: string[]; resultRowId: string }[];
   resultRow?: TableRow;
   resultRowsSnapshot?: TableRow[]; // Snapshot of accumulated result rows up to this step
   passedCondition?: boolean;

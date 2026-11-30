@@ -41,7 +41,11 @@ const Sql3DViewer = dynamic(
   }
 );
 
-export function ProblemViewer({ erdScenario, scenario }: { erdScenario: ConceptScenario; scenario?: ConceptScenario }) {
+export function ProblemViewer({ erdScenario, scenario, previewOnly = false }: {
+  erdScenario: ConceptScenario;
+  scenario?: ConceptScenario;
+  previewOnly?: boolean;
+}) {
   const [view, setView] = useState<"erd" | "3d">("erd");
 
   return (
@@ -60,7 +64,7 @@ export function ProblemViewer({ erdScenario, scenario }: { erdScenario: ConceptS
           outputPosition={scenario.outputPosition}
           customSteps={scenario.steps}
         />
-      ) : <ErdViewer scenario={erdScenario} />}
+      ) : <ErdViewer scenario={erdScenario} previewOnly={previewOnly} />}
     </>
   );
 }

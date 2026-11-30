@@ -19,28 +19,30 @@ export function ProblemPractice({ erdScenario, scenario, lab, solution }: Proble
     title: erdScenario.title,
     tables: erdScenario.tables,
     erdRelations: [],
-    steps: [
-      { id: 0, type: "CREATE_TABLE", title: "Explore the sample tables", narration: "Start with the data you have. What should one row in your result represent?" },
-      ...erdScenario.tables.map((table, index) => ({
-        id: index + 1,
-        type: "SCAN_ROW" as const,
-        title: `Inspect ${table.name}`,
-        narration: "Look at these sample rows. Which columns matter for the result you need?",
-        activeRowIds: table.rows.map((row) => row.id),
-      })),
-    ],
+    steps: [{ id: 0, type: "CREATE_TABLE", title: "Sample tables only", narration: "" }],
   };
 
   return (
     <>
-      <h2>Animated ERD</h2>
-      <p className="muted">
-        {revealed ? "Step through the query example with the sample tables." : <>
-          The sample tables are available now. The walkthrough and result unlock with the <a href="#solution">reference solution</a>.
-        </>}
-      </p>
-      <ProblemViewer key={revealed ? "walkthrough" : "schema"}
-        erdScenario={revealed ? erdScenario : schemaPreview} scenario={revealed ? scenario : undefined} />
+      <section aria-labelledby="problem-erd-heading">
+        <h2 id="problem-erd-heading">{revealed ? "Animated ERD" : "Sample tables"}</h2>
+        <div className="erd-mode-notice">
+          <div role="status">
+            <strong>{revealed ? "Full walkthrough unlocked" : "🔒 Full ERD locked"}</strong>
+            <p>{revealed
+              ? "Press Play or Next to follow the data from the sample tables into the result."
+              : "This preview shows the input tables only. Try the problem first, then reveal the solution to see the animated walkthrough, data-flow arrows, and result."}</p>
+          </div>
+          <button type="button" className="study-action" aria-expanded={revealed}
+            aria-controls="problem-erd-panel reference-sql" onClick={() => setRevealed((open) => !open)}>
+            {revealed ? "Hide solution and full ERD" : "Reveal solution and full ERD"}
+          </button>
+        </div>
+        <div id="problem-erd-panel">
+          <ProblemViewer key={revealed ? "walkthrough" : "schema"} previewOnly={!revealed}
+            erdScenario={revealed ? erdScenario : schemaPreview} scenario={revealed ? scenario : undefined} />
+        </div>
+      </section>
 
       {lab && <>
         <h2>Practice database</h2>
@@ -54,7 +56,7 @@ export function ProblemPractice({ erdScenario, scenario, lab, solution }: Proble
           <p>{revealed
             ? "Compare this reference query with your own. It was tested on the site’s examples, not LeetCode’s hidden tests."
             : "Try it yourself first. Write a first draft or work through one sample row. If you’re stuck, you can still reveal the solution."}</p>
-          <button type="button" className="study-action" aria-expanded={revealed} aria-controls="reference-sql"
+          <button type="button" className="study-action" aria-expanded={revealed} aria-controls="problem-erd-panel reference-sql"
             onClick={() => setRevealed((open) => !open)}>
             {revealed ? "Hide solution" : "Reveal solution and walkthrough"}
           </button>

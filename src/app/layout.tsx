@@ -1,37 +1,45 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { SiteNav } from "@/components/SiteNav";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { themeBootScript } from "@/lib/site-theme";
 import "./globals.css";
+import "./course.css";
+
+const linkedin = "https://www.linkedin.com/in/hazem-ya-sin/";
 
 export const metadata: Metadata = {
   title: {
-    default: "SQL 50 Concepts",
-    template: "%s | SQL 50 Concepts",
+    default: "SQL Workbench — Learn SQL step by step",
+    template: "%s | SQL Workbench",
   },
   description:
-    "The SQL concepts you need to understand to finish LeetCode's SQL 50 study plan, with the 50 problems and PostgreSQL solutions.",
+    "A hands-on PostgreSQL course, interactive query diagrams, and a separate practice track for LeetCode SQL 50.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: themeBootScript }} /></head>
       <body>
+        <a className="skip-link" href="#main-content">Skip to content</a>
         <header className="site-header">
           <div className="inner">
             <Link href="/" className="brand">
-              SQL 50 Concepts
+              <Image src="/brand/sql-logo.svg" width={34} height={31} alt="" unoptimized />
+              SQL Workbench
             </Link>
-            <nav className="nav" aria-label="Main">
-              <Link href="/concepts">Concepts</Link>
-              <Link href="/problems">Problems</Link>
-              <Link href="/playground">3D Playground</Link>
-              <Link href="/verify">Verify</Link>
-              <Link href="/certificate">Certificate</Link>
-            </nav>
+            <SiteNav />
+            <div className="header-tools">
+              <ThemeToggle />
+              <a className="profile-link" href={linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
+            </div>
           </div>
         </header>
-        <main className="container">{children}</main>
+        <main id="main-content" className="container" tabIndex={-1}>{children}</main>
         <footer className="footer">
-          Problem list from LeetCode&apos;s SQL 50 study plan. Solutions are written for PostgreSQL.
+          Built by <a href={linkedin} target="_blank" rel="noopener noreferrer">Hazem Yasin on LinkedIn</a>. SQL examples use PostgreSQL.
         </footer>
       </body>
     </html>

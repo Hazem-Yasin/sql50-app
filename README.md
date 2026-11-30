@@ -1,14 +1,14 @@
-# SQL 50 Concepts & 3D Visualization App
+# SQL Workbench
 
-A modern, static web app designed for mastering SQL concepts and finishing LeetCode's [SQL 50](https://leetcode.com/studyplan/top-sql-50/) study plan through explanations and **interactive 3D relational simulations**.
+A hands-on PostgreSQL course, with LeetCode's [SQL 50](https://leetcode.com/studyplan/top-sql-50/) as a separate practice track.
 
 ---
 
 ## Features
 
 - **Interactive 3D SQL Engine (`/playground`)**: A WebGL/Three.js sandbox with an in-browser SQL interpreter. Write queries or select presets (Self Join, Inner Join, Cross Join, Group By & Having, Window/Ranking, WHERE filtering) to watch 3D tables spawn, records scan, relation arcs form, and results stream onto the 3D Output Platform.
-- **Dedicated Concept Pages (`/concepts/[slug]`)**: 28 individual concept pages, each with a concept-specific animated ERD, the 3D view, example SQL, and linked problems.
-- **Concept Catalog (`/concepts`)**: Categorized directory covering Querying basics, Filtering & NULL, Functions, Joins, Aggregation, Subqueries & Sets, and Advanced topics.
+- **Learn SQL (`/` and `/concepts`)**: A control-panel workspace with collapsible folders and step-by-step lessons. The original 28 concepts keep their animated ERDs; 16 additional lessons cover foundations, schema design, data changes, transactions, and query performance with practical PostgreSQL examples.
+- **Light and dark themes**: The site follows the system setting initially and remembers a manual choice in the current browser. Diagrams and code surfaces keep their own high-contrast styling.
 - **Problems & Solutions (`/problems`, `/problems/[id]`)**: All 50 problems have motivational quotes, task explanations in English and Egyptian Arabic, sample tables, and practice tools. **Reveal solution and full ERD** unlocks the reference SQL, animated walkthrough, and lab autofill. Cyan arrows show input-to-result flow, with row-level links where the walkthrough identifies the contributing rows.
 
 ---
@@ -35,10 +35,10 @@ For an editable 3D version of the animation, see [the Blender scene instructions
 npm install
 npm run dev              # local dev server on http://localhost:3000
 npm run generate         # db/sql50_database.sql -> src/data/problems.json
-npm run check:concepts   # validates concepts.ts against problem solutions
+npm run check:concepts   # validates lesson prerequisites and links to problem solutions
 npm run typecheck        # tsc --noEmit
 npm run lint             # ESLint 10 flat config
-npm run build            # prebuild (generate + check) then static export (84 pages)
+npm run build            # prebuild (generate + check), then prerender routes
 ```
 
 ---

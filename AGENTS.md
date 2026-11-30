@@ -5,19 +5,18 @@ it consistent, and what is still open.
 
 ## 1. What this project is
 
-A small, static web app for studying LeetCode's **SQL 50** study plan
-(https://leetcode.com/studyplan/top-sql-50/).
+A static PostgreSQL learning workspace with LeetCode's **SQL 50** study plan
+(https://leetcode.com/studyplan/top-sql-50/) as a separate practice track.
 
-- `/concepts`: Catalog index of the 28 SQL concepts, grouped by category.
-- `/concepts/[slug]`: Dedicated page for each SQL concept with an animated ERD, a 3D view,
-  explanations, example SQL, common pitfalls, prerequisites, and problem links.
+- `/` and `/concepts`: Course overview with a folder sidebar organized by topic.
+- `/concepts/[slug]`: Step-by-step lessons with explanations, SQL examples, common pitfalls, and prerequisites.
+  The 28 original concepts have animated ERDs and relevant SQL 50 links, alongside 16 broader PostgreSQL lessons.
 - `/playground`: Interactive 3D SQL Sandbox allowing users to switch scenarios (Self Join,
   Inner Join, Cross Join, Group By & Having, Window/Ranking, Filtering), adjust camera views,
   and inspect 3D data transformations and output platforms in real time.
 - `/problems` and `/problems/[id]`: The 50 problems, grouped like the study plan, each with a
   bilingual explanations of the task and an ERD from the problem fixture. The reference solution
   and walkthrough are hidden until the learner reveals them.
-- `/`: Home page with stats and links.
 - `/certificate`: A browser-only SQL fundamentals quiz unlocks the self-reported milestone studio; the
   editable animation scene is generated separately by `blender/certificate.py`.
 
@@ -54,6 +53,8 @@ scripts/check-concepts.mjs   validates src/data/concepts.ts against the problems
 src/data/problems.json       GENERATED, but committed (the build needs it)
 src/data/problems.ts         typed access: problems, categories, getProblem, leetcodeUrl
 src/data/concepts.ts         hand-written concepts (the content of the concepts page)
+src/data/extra-sql-lessons.ts PostgreSQL lessons outside the SQL 50 plan
+src/data/curriculum.ts       folder order and merged course catalog
 src/components/sql-3d-engine/ 3D SQL visualization engine (Three.js interactive component)
 docs/3D_SQL_ENGINE.md        Architecture and design for the 3D SQL visualization engine
 src/lib/slugify.ts           shared slugify, used for #anchors
@@ -96,8 +97,8 @@ the file) and `conceptGroups`. Each concept has `slug`, `title`, `group`, `level
    per concept slug is in the `keywords` object in `scripts/check-concepts.mjs`;
 4. all 50 problems are linked to at least one concept.
 
-When you **add a concept**, also add its keyword regex to `keywords` (a concept without one
-fails). When you **change a solution** in the SQL file, re-run the check, because a concept
+When you **add a concept linked to a problem**, also add its keyword regex to `keywords`.
+Standalone lessons may use `problems: []`. When you **change a solution** in the SQL file, re-run the check, because a concept
 link can become wrong. The script reads `concepts.ts` with regexes (it splits on
 `\n  {\n    slug: `), so keep the existing formatting of each concept block (two-space indent,
 `problems: [...]` and `prerequisites: [...]` each on one line).
@@ -128,7 +129,7 @@ Auto-deploy is enabled on commits pushed to `main`. All 84 static pages build cl
 ## 8. 3D SQL Engine & Future Roadmap
 
 The 3D SQL Engine (`src/components/sql-3d-engine/`) provides real-time WebGL visualization of SQL operations using Three.js:
-- **Concept Integration**: Every individual concept page (`/concepts/[slug]`) embeds an interactive 3D simulation with step-by-step narration, camera controls, and output streams.
+- **Concept Integration**: Original concepts embed their animated ERD in the lesson steps. Curated 3D scenarios remain available for the concepts that have them.
 - **Interactive Playground (`/playground`)**: Houses a live SQL Query Interpreter, preset scenarios, and raycast tooltip inspector.
 - **Architecture Documentation**: Full design specifications are located in `docs/3D_SQL_ENGINE.md`.
 

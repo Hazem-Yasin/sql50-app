@@ -1,4 +1,4 @@
-// Checks src/data/concepts.ts against src/data/problems.json:
+// Checks the course lessons against src/data/problems.json:
 //  - every linked problem id exists
 //  - every prerequisite slug exists and there are no cycles
 //  - every concept's linked problems actually use a keyword of that concept in their solution
@@ -11,7 +11,9 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const problems = JSON.parse(readFileSync(join(root, "src", "data", "problems.json"), "utf8")).problems;
-const source = readFileSync(join(root, "src", "data", "concepts.ts"), "utf8").replace(/\r\n/g, "\n");
+const source = ["concepts.ts", "extra-sql-lessons.ts"]
+  .map((file) => readFileSync(join(root, "src", "data", file), "utf8").replace(/\r\n/g, "\n"))
+  .join("\n");
 
 // Pull each concept's slug, problems and prerequisites out of the TypeScript source.
 const blocks = source.split(/\n  \{\n    slug: /).slice(1);
@@ -61,9 +63,10 @@ const fail = (msg) => {
 
 const ids = new Set(problems.map((p) => p.id));
 const slugs = new Set(concepts.map((c) => c.slug));
+if (slugs.size !== concepts.length) fail("duplicate lesson slugs");
 
 for (const c of concepts) {
-  if (!(c.slug in keywords)) fail(`no keyword rule for concept "${c.slug}"`);
+  if (c.problems.length > 0 && !(c.slug in keywords)) fail(`no keyword rule for concept "${c.slug}"`);
   for (const id of c.problems) {
     if (!ids.has(id)) {
       fail(`${c.slug}: problem ${id} does not exist`);

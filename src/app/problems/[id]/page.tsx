@@ -43,9 +43,9 @@ export default async function ProblemPage({ params }: PageProps) {
   const next = problems[index + 1];
 
   return (
-    <>
+    <article className="practice-detail">
       <p className="crumbs">
-        <Link href="/problems">Problems</Link> / {problem.category}
+        <Link href="/problems">SQL 50 Practice</Link> / {problem.category}
       </p>
       <h1>
         {problem.id}. {problem.title}
@@ -96,6 +96,6 @@ export default async function ProblemPage({ params }: PageProps) {
           </Link>
         )}
       </p>
-    </>
+    </article>
   );
 }

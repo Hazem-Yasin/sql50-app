@@ -4,7 +4,10 @@ import { notFound } from "next/navigation";
 import { CONCEPT_SCENARIOS } from "@/components/sql-3d-engine/concept-scenarios";
 import { LessonSections } from "@/components/LessonSections";
 import { ProblemViewer } from "@/components/ProblemViewer";
+import { PredictResult } from "@/components/PredictResult";
+import { LessonReview } from "@/components/StudyProgress";
 import { getConceptErdScenario } from "@/data/concept-erd";
+import { conceptPredictions } from "@/data/concept-predictions";
 import { concepts } from "@/data/concepts";
 import { courseFolders, courseLessons, getCourseLesson } from "@/data/curriculum";
 import { getProblem } from "@/data/problems";
@@ -38,6 +41,7 @@ export default async function ConceptDetailPage({ params }: PageProps) {
   const folder = courseFolders.find((item) => item.title === concept.group)!;
   const erd = concepts.some((item) => item.slug === slug) ? getConceptErdScenario(concept) : undefined;
   const relatedProblems = concept.problems.map(getProblem).filter((problem) => problem !== undefined);
+  const prediction = conceptPredictions[slug];
 
   return (
     <article className="lesson-article">
@@ -63,6 +67,7 @@ export default async function ConceptDetailPage({ params }: PageProps) {
 
       <LessonSections sections={[
         { id: "idea", title: "Understand the idea", content: <>{concept.explanation.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</> },
+        ...(erd && prediction ? [{ id: "prediction", title: "Predict the result", content: <PredictResult key={slug} prediction={prediction} /> }] : []),
         ...(erd ? [{ id: "visualization", title: "Watch the rows", content: <>
           <p className="muted">Press Play or step through the diagram to see what changes in the example.</p>
           <ProblemViewer erdScenario={erd} scenario={CONCEPT_SCENARIOS[slug]} />
@@ -73,6 +78,7 @@ export default async function ConceptDetailPage({ params }: PageProps) {
             {relatedProblems.map((problem) => <li key={problem.id}><Link href={`/problems/${problem.id}`}>{problem.id} {problem.title}</Link></li>)}
         </ul> }] : []),
       ]} />
+      <LessonReview slug={slug} />
 
       <nav className="lesson-neighbors" aria-label="Previous and next lessons">
         {previous && (

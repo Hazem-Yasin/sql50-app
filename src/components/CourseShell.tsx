@@ -5,6 +5,7 @@ import { CourseSidebar } from "./CourseSidebar";
 
 const navigation = {
   learn: {
+    progressKind: "reviewed" as const,
     title: "Course folders",
     countLabel: "modules",
     navLabel: "SQL course curriculum",
@@ -15,6 +16,7 @@ const navigation = {
     })),
   },
   practice: {
+    progressKind: "samplePassed" as const,
     title: "SQL 50 folders",
     countLabel: "categories",
     navLabel: "SQL 50 problem folders",

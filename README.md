@@ -13,6 +13,12 @@ A hands-on PostgreSQL course, with LeetCode's [SQL 50](https://leetcode.com/stud
 
 ---
 
+## Practice and progress
+
+Before the certificate, practice at your own pace: the `INNER JOIN`, `LEFT JOIN`, and `GROUP BY and HAVING` lessons include inline prediction questions. In any SQL 50 problem, open **Practice SQL** and use **Check my query** to compare your work with a fresh copy of the sample, without creating the larger lab or revealing the solution. A sample pass is not LeetCode acceptance.
+
+**Continue learning** remembers your last lesson. Lessons you mark as reviewed and problems that pass a sample check are counted separately in the folder sidebar. Progress stays in the current browser; no sign-up, sign-in, or sync.
+
 ## Completion certificate
 
 Pass the SQL fundamentals quiz on `/certificate` (8 out of 10) to personalize a self-reported SQL 50 milestone and download a PNG or an 11-second clip. Quiz success is saved in the current browser; it does not verify LeetCode submissions. The animation assembles the SQL badge from every problem title in study-plan order, then reveals the certificate. Names and exports stay in the browser. The clip uses MP4 where the browser supports recording it, otherwise WebM. This is not an official LeetCode credential.
@@ -39,6 +45,7 @@ npm run check:concepts   # validates lesson prerequisites and links to problem s
 npm run typecheck        # tsc --noEmit
 npm run lint             # ESLint 10 flat config
 npm run build            # prebuild (generate + check), then prerender routes
+node scripts/check-practice-samples.mjs  # exercise the learner's sample checker (Node 24)
 ```
 
 ---
@@ -64,5 +71,4 @@ npm run build            # prebuild (generate + check), then prerender routes
 - [ ] **3D Visualizations on Problem Pages (`/problems/[id]`)**: Embed 3D visual step animations for LeetCode problem test cases directly in the problem detail view.
 - [ ] **Physics & Particle FX**: Add particle beams and gravity physics for rows falling into table grids and merging into result sets.
 - [ ] **Multi-Dialect Solutions**: Add MySQL and SQL Server (T-SQL) tabs alongside PostgreSQL solutions.
-- [ ] **Progress Tracking**: Client-side (LocalStorage) study plan checklist to track solved problems and mastered concepts.
 - [ ] **Solution Verification**: Automated test runner verifying all 50 PostgreSQL solutions against real database test suites.

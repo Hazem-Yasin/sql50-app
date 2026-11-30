@@ -1,12 +1,18 @@
 "use client";
 
 import type { QueryResult } from "@/lib/sql-wasm";
+import type { SampleCheckResult } from "@/lib/sample-check";
 
 interface LabResultsProps {
   info: string[];
   sql: string;
   setSql: (s: string) => void;
   run: () => void;
+  checkQuery: () => void;
+  check: SampleCheckResult | null;
+  checking: boolean;
+  busy: boolean;
+  canRun: boolean;
   solution?: string;
   result: QueryResult | null;
   ms: number | null;
@@ -15,19 +21,25 @@ interface LabResultsProps {
 const MAX_SHOWN = 100;
 
 /** Query box, run buttons and result table for an existing lab database. */
-export function LabResults({ info, sql, setSql, run, solution, result, ms }: LabResultsProps) {
+export function LabResults({ info, sql, setSql, run, checkQuery, check, checking, busy, canRun, solution, result, ms }: LabResultsProps) {
   return (
     <>
-      <p className="muted" style={{ fontSize: "0.82rem" }}>
+      {info.length > 0 && <p className="muted" style={{ fontSize: "0.82rem" }}>
         {info.join(" · ")}
-      </p>
+      </p>}
       <textarea
         value={sql}
+        aria-label="Your SQL query"
+        readOnly={busy}
         onChange={(e) => setSql(e.target.value)}
         onKeyDown={(e) => {
-          if ((e.ctrlKey || e.metaKey) && e.key === "Enter") run();
+          if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+            e.preventDefault();
+            if (canRun) run();
+            else checkQuery();
+          }
         }}
-        placeholder="Write your solution here, then press Run (Ctrl+Enter)"
+        placeholder="Write your PostgreSQL query here"
         rows={6}
         style={{
           width: "100%",
@@ -42,13 +54,22 @@ export function LabResults({ info, sql, setSql, run, solution, result, ms }: Lab
         }}
       />
       <p style={{ margin: "8px 0", display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <button className="sql3d-btn sql3d-btn-primary" onClick={run}>
-          Run
+        <button type="button" className="study-action" onClick={checkQuery} disabled={busy || !sql.trim()}>
+          {checking ? "Checking sample…" : "Check my query"}
         </button>
-        {solution && <button className="sql3d-btn" onClick={() => setSql(solution)}>
+        {canRun && <button type="button" className="study-action" onClick={run} disabled={busy || !sql.trim()}>
+          Run on practice database
+        </button>}
+        {solution && <button type="button" className="study-action" disabled={busy} onClick={() => setSql(solution)}>
           Fill in reference solution
         </button>}
       </p>
+      <div role="status">
+        {checking && <p className="muted">Running on a fresh sample database…</p>}
+        {check && <p className="sample-feedback" data-status={check.status}><strong>{
+          check.status === "pass" ? "Passed sample check" : check.status === "fail" ? "Sample doesn’t match" : "Couldn’t check query"
+        }.</strong> {check.message}</p>}
+      </div>
 
       {result?.error && <p style={{ color: "#fca5a5" }}>{result.error}</p>}
       {result && !result.error && (

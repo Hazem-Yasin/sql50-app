@@ -2,6 +2,9 @@ import Link from "next/link";
 import { courseFolders, courseLessons } from "@/data/curriculum";
 import { slugify } from "@/lib/slugify";
 import { StudyQuote } from "./StudyQuote";
+import { ContinueLearning } from "./StudyProgress";
+
+const lessonLinks = courseLessons.map(({ slug, title }) => ({ slug, title }));
 
 export function CourseOverview() {
   return (
@@ -11,7 +14,7 @@ export function CourseOverview() {
         <h1>Learn SQL, step by step.</h1>
         <p>Start with a table and a few rows. Build up to joins, analytical queries, and the database concepts you&apos;ll use outside a coding challenge.</p>
         <div className="course-actions">
-          <Link className="course-primary" href={`/concepts/${courseLessons[0].slug}`}>Start with Foundations →</Link>
+          <ContinueLearning lessons={lessonLinks} />
           <Link className="course-secondary" href="/problems">Explore SQL 50</Link>
         </div>
         <ul className="course-stats" aria-label="Course at a glance">

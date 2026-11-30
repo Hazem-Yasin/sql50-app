@@ -7,9 +7,11 @@ import { PROBLEM_SCENARIOS } from "@/data/problem-scenarios";
 import { getProblemErdScenario } from "@/data/problem-erd";
 import { ProblemExplanation } from "@/components/ProblemExplanation";
 import { ProblemPractice } from "@/components/ProblemPractice";
+import { SamplePassBadge } from "@/components/StudyProgress";
 import { StudyQuote } from "@/components/StudyQuote";
 import { problemExplanations } from "@/data/problem-explanations";
 import { getLab } from "@/data/db-labs";
+import { TEST_CASES } from "@/data/test-cases";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -35,6 +37,9 @@ export default async function ProblemPage({ params }: PageProps) {
   if (!problem) notFound();
 
   const lab = getLab(problem.id);
+  const fixture = TEST_CASES.find((sample) => sample.id === problem.id);
+  if (!fixture) throw new Error(`Missing sample for problem ${problem.id}`);
+  const sample = { id: fixture.id, setup: fixture.setup, expected: fixture.expected, ordered: fixture.ordered };
   const explanation = problemExplanations[problem.id];
   if (!explanation) throw new Error(`Missing bilingual explanation for problem ${problem.id}`);
   const needed = concepts.filter((c) => c.problems.includes(problem.id));
@@ -55,6 +60,7 @@ export default async function ProblemPage({ params }: PageProps) {
         <span className="muted">
           Problem {problem.position} of {problems.length} · {problem.category}
         </span>
+        {" "}<SamplePassBadge id={problem.id} />
       </p>
       <p>
         <a href={leetcodeUrl(problem)} target="_blank" rel="noreferrer">
@@ -79,6 +85,7 @@ export default async function ProblemPage({ params }: PageProps) {
         erdScenario={getProblemErdScenario(problem)}
         scenario={PROBLEM_SCENARIOS[problem.id]}
         lab={lab}
+        sample={sample}
         solution={problem.postgresql}
       />
 

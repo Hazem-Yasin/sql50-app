@@ -11,12 +11,15 @@ A static PostgreSQL learning workspace with LeetCode's **SQL 50** study plan
 - `/` and `/concepts`: Course overview with a folder sidebar organized by topic.
 - `/concepts/[slug]`: Continuous lesson pages with an in-page outline, explanations, SQL examples, common pitfalls, and prerequisites.
   The 28 original concepts have animated ERDs and relevant SQL 50 links, alongside 16 broader PostgreSQL lessons.
+  Three join and aggregation lessons have inline prediction exercises. Review marks and the last
+  lesson are saved locally in the browser; there are no accounts.
 - `/playground`: Interactive 3D SQL Sandbox allowing users to switch scenarios (Self Join,
   Inner Join, Cross Join, Group By & Having, Window/Ranking, Filtering), adjust camera views,
   and inspect 3D data transformations and output platforms in real time.
 - `/problems` and `/problems/[id]`: The 50 problems in a shared folder sidebar grouped like the
   study plan, each with bilingual explanations and an ERD from the problem fixture. The reference solution
-  and walkthrough are hidden until the learner reveals them.
+  and walkthrough are hidden until the learner reveals them. Practice SQL can check a query on a
+  disposable sample database; sample passes are recorded locally and are not LeetCode acceptance.
 - `/certificate`: A browser-only SQL fundamentals quiz unlocks the self-reported milestone studio; the
   editable animation scene is generated separately by `blender/certificate.py`.
 
@@ -144,8 +147,6 @@ The 3D SQL Engine (`src/components/sql-3d-engine/`) provides real-time WebGL vis
    - Verify all 50 PostgreSQL solutions against live database test suites or LeetCode test runners.
 5. **Multi-Dialect Tabs (PostgreSQL / MySQL / SQL Server)**:
    - Expand `db/sql50_database.sql` and the generator to support dialect tabs on the problem detail pages.
-6. **Progress Tracking**:
-   - Add a client-side (LocalStorage) study plan checklist to track solved problems and mastered concepts.
 
 ## 9. Working agreements
 

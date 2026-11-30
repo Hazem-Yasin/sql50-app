@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { ConceptScenario } from "@/components/sql-3d-engine/concept-scenarios";
 import type { DbLab } from "@/data/db-labs/types";
+import type { SampleFixture } from "@/lib/sample-check";
 import { DbLabPanel } from "./DbLabPanel";
 import { ProblemViewer } from "./ProblemViewer";
 
@@ -10,10 +11,11 @@ interface ProblemPracticeProps {
   erdScenario: ConceptScenario;
   scenario?: ConceptScenario;
   lab?: DbLab;
+  sample: SampleFixture;
   solution: string;
 }
 
-export function ProblemPractice({ erdScenario, scenario, lab, solution }: ProblemPracticeProps) {
+export function ProblemPractice({ erdScenario, scenario, lab, sample, solution }: ProblemPracticeProps) {
   const [revealed, setRevealed] = useState(false);
   const schemaPreview: ConceptScenario = {
     title: erdScenario.title,
@@ -44,10 +46,8 @@ export function ProblemPractice({ erdScenario, scenario, lab, solution }: Proble
         </div>
       </section>
 
-      {lab && <>
-        <h2>Practice database</h2>
-        <DbLabPanel id={lab.id} issue={lab.issue} seed={lab.seed} solution={revealed ? solution : undefined} />
-      </>}
+      <h2>Practice database</h2>
+      <DbLabPanel lab={lab} sample={sample} solution={revealed ? solution : undefined} />
 
       <section id="solution" aria-labelledby="solution-heading" className="problem-solution">
         <h2 id="solution-heading">PostgreSQL solution</h2>

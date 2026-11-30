@@ -1,0 +1,121 @@
+.quiz {
+  margin-top: 24px;
+  padding: clamp(14px, 3vw, 24px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.heading {
+  margin-top: 0;
+  scroll-margin-top: 8rem;
+}
+
+.note {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.form {
+  display: grid;
+  gap: 18px;
+}
+
+.question {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.question legend {
+  max-inline-size: 100%;
+  padding-inline: 4px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.quiz pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.choices {
+  display: grid;
+  gap: 6px;
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.choice:hover,
+.choice:has(input:checked) {
+  border-color: var(--accent);
+}
+
+.choice input {
+  margin: 0;
+  accent-color: var(--accent);
+  scroll-margin-top: 8rem;
+}
+
+.letter {
+  color: var(--muted);
+  font-weight: 650;
+}
+
+.button {
+  justify-self: start;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid #0369a1;
+  border-radius: 7px;
+  background: #075985;
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: #0c4a6e;
+}
+
+.heading:focus,
+.button:focus-visible,
+.choice:has(input:focus-visible),
+.review summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.review summary {
+  width: fit-content;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.feedback {
+  padding-inline-start: 1.5rem;
+}
+
+.feedback li + li {
+  margin-top: 0.75rem;
+}
+
+.feedback p {
+  margin-bottom: 0.4rem;
+}

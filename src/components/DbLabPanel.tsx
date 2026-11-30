@@ -17,7 +17,7 @@ interface DbLabPanelProps {
   id: number;
   issue: string;
   seed: string;
-  solution: string;
+  solution?: string;
 }
 
 type Status = "empty" | "creating" | "ready" | "error";

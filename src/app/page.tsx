@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { StudyQuote } from "@/components/StudyQuote";
 import { concepts, conceptGroups } from "@/data/concepts";
 import { categories, problems } from "@/data/problems";
 import { slugify } from "@/lib/slugify";
@@ -38,10 +39,11 @@ export default function HomePage() {
         </div>
       </div>
 
+      <StudyQuote />
       <h2>Finished SQL 50?</h2>
       <Link href="/certificate" className="card">
-        <h3>Create your completion certificate →</h3>
-        <p>Personalize a certificate and export a short achievement video to share.</p>
+        <h3>Take the SQL quiz →</h3>
+        <p>Pass the SQL fundamentals quiz to personalize your certificate and export an achievement video.</p>
       </Link>
 
       <h2>Concepts</h2>

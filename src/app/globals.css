@@ -336,6 +336,43 @@ tr:last-child td {
   padding: 18px 20px;
 }
 
+.study-quote {
+  margin: 1rem 0 1.5rem;
+  padding: .7rem 1rem;
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: var(--surface);
+  font-style: italic;
+}
+
+.problem-explanation {
+  padding: .8rem 1rem;
+  margin: .6rem 0 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  text-align: start;
+  unicode-bidi: plaintext;
+  white-space: pre-line;
+}
+
+.problem-solution { margin-bottom: 1.5rem; scroll-margin-top: 8rem; }
+.problem-solution pre { margin: .8rem 0 0; }
+.solution-state { margin-bottom: .4rem; font-weight: 700; }
+.study-action {
+  border: 1px solid var(--accent);
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--text);
+  padding: .45rem .8rem;
+  font: inherit;
+  cursor: pointer;
+}
+.study-action:focus-visible, .execution-views button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 .execution-views {
   display: flex;
   flex-wrap: wrap;

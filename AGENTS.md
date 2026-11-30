@@ -15,9 +15,10 @@ A small, static web app for studying LeetCode's **SQL 50** study plan
   Inner Join, Cross Join, Group By & Having, Window/Ranking, Filtering), adjust camera views,
   and inspect 3D data transformations and output platforms in real time.
 - `/problems` and `/problems/[id]`: The 50 problems, grouped like the study plan, each with a
-  PostgreSQL solution, concepts it needs, and an animated ERD from the problem fixture.
+  bilingual explanations of the task and an ERD from the problem fixture. The reference solution
+  and walkthrough are hidden until the learner reveals them.
 - `/`: Home page with stats and links.
-- `/certificate`: Browser-only certificate studio for a self-reported SQL 50 milestone; the
+- `/certificate`: A browser-only SQL fundamentals quiz unlocks the self-reported milestone studio; the
   editable animation scene is generated separately by `blender/certificate.py`.
 
 It is meant to be **deployed on Vercel** (no server, no database at runtime, no environment

@@ -7,7 +7,7 @@ interface LabResultsProps {
   sql: string;
   setSql: (s: string) => void;
   run: () => void;
-  solution: string;
+  solution?: string;
   result: QueryResult | null;
   ms: number | null;
 }
@@ -45,9 +45,9 @@ export function LabResults({ info, sql, setSql, run, solution, result, ms }: Lab
         <button className="sql3d-btn sql3d-btn-primary" onClick={run}>
           Run
         </button>
-        <button className="sql3d-btn" onClick={() => setSql(solution)}>
+        {solution && <button className="sql3d-btn" onClick={() => setSql(solution)}>
           Fill in reference solution
-        </button>
+        </button>}
       </p>
 
       {result?.error && <p style={{ color: "#fca5a5" }}>{result.error}</p>}

@@ -13,8 +13,8 @@ export default function ProblemsPage() {
     <>
       <h1>The 50 problems</h1>
       <p className="lead">
-        Grouped in the same order as LeetCode&apos;s SQL 50 study plan. Open a problem to see its
-        PostgreSQL solution and the concepts it needs.
+        Follow LeetCode&apos;s SQL 50 study plan. Read the task in English or Egyptian Arabic, then
+        try it yourself before revealing the reference solution.
       </p>
 
       {categories.map((cat) => (

@@ -5,8 +5,10 @@ import { concepts } from "@/data/concepts";
 import { getProblem, leetcodeUrl, problems } from "@/data/problems";
 import { PROBLEM_SCENARIOS } from "@/data/problem-scenarios";
 import { getProblemErdScenario } from "@/data/problem-erd";
-import { ProblemViewer } from "@/components/ProblemViewer";
-import { DbLabPanel } from "@/components/DbLabPanel";
+import { ProblemExplanation } from "@/components/ProblemExplanation";
+import { ProblemPractice } from "@/components/ProblemPractice";
+import { StudyQuote } from "@/components/StudyQuote";
+import { problemExplanations } from "@/data/problem-explanations";
 import { getLab } from "@/data/db-labs";
 
 interface PageProps {
@@ -33,6 +35,8 @@ export default async function ProblemPage({ params }: PageProps) {
   if (!problem) notFound();
 
   const lab = getLab(problem.id);
+  const explanation = problemExplanations[problem.id];
+  if (!explanation) throw new Error(`Missing bilingual explanation for problem ${problem.id}`);
   const needed = concepts.filter((c) => c.problems.includes(problem.id));
   const index = problems.findIndex((p) => p.id === problem.id);
   const previous = problems[index - 1];
@@ -58,6 +62,9 @@ export default async function ProblemPage({ params }: PageProps) {
         </a>
       </p>
 
+      <StudyQuote position={problem.position - 1} />
+      <ProblemExplanation {...explanation} />
+
       <h2>Concepts you need</h2>
       <ul className="pill-list">
         {needed.map((c) => (
@@ -67,25 +74,13 @@ export default async function ProblemPage({ params }: PageProps) {
         ))}
       </ul>
 
-      <h2>Animated ERD</h2>
-      <p className="muted">Explore the sample tables and step through the query example.</p>
-      <ProblemViewer erdScenario={getProblemErdScenario(problem)} scenario={PROBLEM_SCENARIOS[problem.id]} />
-
-      {lab && (
-        <>
-          <h2>Practice database</h2>
-          <DbLabPanel id={lab.id} issue={lab.issue} seed={lab.seed} solution={problem.postgresql} />
-        </>
-      )}
-
-      <h2>PostgreSQL solution</h2>
-      <p className="muted">
-        Written for PostgreSQL and not yet checked against LeetCode&apos;s tests. Try the problem
-        yourself first.
-      </p>
-      <pre>
-        <code>{problem.postgresql}</code>
-      </pre>
+      <ProblemPractice
+        key={problem.id}
+        erdScenario={getProblemErdScenario(problem)}
+        scenario={PROBLEM_SCENARIOS[problem.id]}
+        lab={lab}
+        solution={problem.postgresql}
+      />
 
       <p>
         {previous && (

@@ -9,13 +9,13 @@ A modern, static web app designed for mastering SQL concepts and finishing LeetC
 - **Interactive 3D SQL Engine (`/playground`)**: A WebGL/Three.js sandbox with an in-browser SQL interpreter. Write queries or select presets (Self Join, Inner Join, Cross Join, Group By & Having, Window/Ranking, WHERE filtering) to watch 3D tables spawn, records scan, relation arcs form, and results stream onto the 3D Output Platform.
 - **Dedicated Concept Pages (`/concepts/[slug]`)**: 28 individual concept pages, each with a concept-specific animated ERD, the 3D view, example SQL, and linked problems.
 - **Concept Catalog (`/concepts`)**: Categorized directory covering Querying basics, Filtering & NULL, Functions, Joins, Aggregation, Subqueries & Sets, and Advanced topics.
-- **Problems & Solutions (`/problems`, `/problems/[id]`)**: All 50 LeetCode SQL 50 problems have an animated ERD with sample tables, logical steps and expected output. Curated 3D views remain available where provided.
+- **Problems & Solutions (`/problems`, `/problems/[id]`)**: All 50 problems have motivational quotes, task explanations in English and Egyptian Arabic, and sample tables and practice tools. Reference SQL, ERD walkthroughs, and lab autofill stay hidden until the learner chooses to reveal them.
 
 ---
 
 ## Completion certificate
 
-Open `/certificate` to preview a personalized, self-reported SQL 50 milestone and download a PNG or an 11-second clip. The animation assembles the SQL badge from every problem title in study-plan order, then reveals the certificate. Names and exports stay in the browser. The clip uses MP4 where the browser supports recording it, otherwise WebM. This is not an official LeetCode credential.
+Pass the SQL fundamentals quiz on `/certificate` (8 out of 10) to personalize a self-reported SQL 50 milestone and download a PNG or an 11-second clip. Quiz success is saved in the current browser; it does not verify LeetCode submissions. The animation assembles the SQL badge from every problem title in study-plan order, then reveals the certificate. Names and exports stay in the browser. The clip uses MP4 where the browser supports recording it, otherwise WebM. This is not an official LeetCode credential.
 
 For an editable 3D version of the animation, see [the Blender scene instructions](blender/README.md).
 

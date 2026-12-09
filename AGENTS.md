@@ -22,6 +22,11 @@ A static PostgreSQL learning workspace with LeetCode's **SQL 50** study plan
   disposable sample database; sample passes are recorded locally and are not LeetCode acceptance.
 - `/certificate`: A browser-only SQL fundamentals quiz unlocks the self-reported milestone studio; the
   editable animation scene is generated separately by `blender/certificate.py`.
+- `/algorithms`, `/algorithms/[id]`, `/algorithms/topics/[slug]`: the LeetCode 75 track (75 problems,
+  22 groups, 27 topics). Data: `src/data/leetcode75.json` (committed, from `scripts/fetch-leetcode75.mjs`),
+  `dsa-topics-*.ts` (topic lessons), `dsa-explanations-*.ts` (one entry per problem, hints only, no full
+  code). `dsa-curriculum.ts` and `dsa-explanations.ts` throw at build time if a topic slug is unknown or a
+  problem has no explanation. No progress tracking yet. English only.
 
 It is meant to be **deployed on Vercel** (no server, no database at runtime, no environment
 variables) and to be worked on for a while.

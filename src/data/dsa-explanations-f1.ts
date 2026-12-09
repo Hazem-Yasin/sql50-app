@@ -1,0 +1,68 @@
+import type { DsaExplanation } from "./dsa-types";
+
+export const explanationsF1: DsaExplanation[] = [
+  {
+    id: 1137,
+    goal: "Compute the n-th Tribonacci number.",
+    idea: ["Each value is the sum of the previous three.", "Keep three variables and roll them forward."],
+    topics: ["dp-1d"],
+    time: "O(n)", space: "O(1)",
+    pitfalls: ["Wrong base cases: T0 = 0, T1 = 1, T2 = 1."],
+  },
+  {
+    id: 746,
+    goal: "Find the minimum cost to reach the top of the stairs, starting from step 0 or 1.",
+    idea: ["cost to stand on step i = cost[i] + min(cost to stand on i-1, i-2).", "The top is reached from either of the last two steps."],
+    topics: ["dp-1d"],
+    time: "O(n)", space: "O(1)",
+    pitfalls: ["Adding the cost of the top, which does not exist."],
+  },
+  {
+    id: 198,
+    goal: "Rob the most money without robbing two adjacent houses.",
+    idea: ["At each house choose: skip it, or rob it and add the best from two houses back.", "Keep only the last two best values."],
+    topics: ["dp-1d"],
+    time: "O(n)", space: "O(1)",
+    pitfalls: ["Using a greedy 'take the larger of the neighbours' rule."],
+  },
+  {
+    id: 790,
+    goal: "Count ways to tile a 2 x n board with dominoes and trominoes.",
+    idea: ["Define dp[n] and find a recurrence from the ways the right edge can be closed.", "A known recurrence is dp[n] = 2 * dp[n-1] + dp[n-3]; derive it by drawing small boards."],
+    topics: ["dp-1d"],
+    time: "O(n)", space: "O(1)",
+    pitfalls: ["Forgetting to take the answer modulo 10^9 + 7."],
+  },
+  {
+    id: 62,
+    goal: "Count paths from the top-left to the bottom-right moving only right or down.",
+    idea: ["Each cell's paths = paths from above + paths from the left.", "Fill the first row and column with 1."],
+    topics: ["dp-multidimensional"],
+    time: "O(m·n)", space: "O(n)",
+    pitfalls: ["Initialising the first row and column incorrectly."],
+  },
+  {
+    id: 1143,
+    goal: "Find the length of the longest common subsequence of two strings.",
+    idea: ["dp[i][j] is the answer for the first i and j characters.", "On a match take dp[i-1][j-1] + 1; otherwise the max of the cell above and the cell to the left."],
+    topics: ["dp-multidimensional"],
+    time: "O(m·n)", space: "O(m·n)",
+    pitfalls: ["Mixing up string indexes with table indexes (i-1 vs i)."],
+  },
+  {
+    id: 714,
+    goal: "Maximise profit from buying and selling stock with a fee per transaction.",
+    idea: ["Track two states each day: holding a stock and not holding.", "Hold = max(hold, cash - price); cash = max(cash, hold + price - fee)."],
+    topics: ["dp-multidimensional", "greedy"],
+    time: "O(n)", space: "O(1)",
+    pitfalls: ["Charging the fee on both buy and sell."],
+  },
+  {
+    id: 72,
+    goal: "Find the minimum edits (insert, delete, replace) to turn one word into another.",
+    idea: ["dp[i][j] is the cost to convert the first i letters into the first j letters.", "On a match copy the diagonal; otherwise 1 + min(insert, delete, replace)."],
+    topics: ["dp-multidimensional"],
+    time: "O(m·n)", space: "O(m·n)",
+    pitfalls: ["Wrong base rows: converting to or from an empty string costs the length."],
+  },
+];

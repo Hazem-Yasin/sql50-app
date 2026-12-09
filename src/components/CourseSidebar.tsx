@@ -16,7 +16,7 @@ interface CourseSidebarProps {
   countLabel: string;
   navLabel: string;
   overview: { href: string; title: string };
-  progressKind: "reviewed" | "samplePassed";
+  progressKind?: "reviewed" | "samplePassed";
 }
 
 export function CourseSidebar({ folders, title, countLabel, navLabel, overview, progressKind }: CourseSidebarProps) {
@@ -24,7 +24,8 @@ export function CourseSidebar({ folders, title, countLabel, navLabel, overview, 
   const [openForPath, setOpenForPath] = useState<string>();
   const mobileOpen = openForPath === pathname;
   const active = folders.find((folder) => folder.items.some((item) => item.href === pathname)) ?? folders[0];
-  const completed = new Set(useStudyProgress()[progressKind]);
+  const progress = useStudyProgress();
+  const completed = new Set(progressKind ? progress[progressKind] : []);
   const progressLabel = progressKind === "reviewed" ? "reviewed" : "sample passed";
 
   return (
@@ -37,13 +38,13 @@ export function CourseSidebar({ folders, title, countLabel, navLabel, overview, 
       <nav id="course-folders" aria-label={navLabel} className="course-folders" data-mobile-open={mobileOpen} key={pathname}>
         <Link className="course-overview-link" href={overview.href} aria-current={pathname === overview.href ? "page" : undefined}
           onClick={() => setOpenForPath(undefined)}>{overview.title}</Link>
-        <p className="folder-progress-label">{progressKind === "reviewed" ? "Lessons reviewed" : "Sample checks passed"}</p>
+        {progressKind && <p className="folder-progress-label">{progressKind === "reviewed" ? "Lessons reviewed" : "Sample checks passed"}</p>}
         {folders.map((folder, i) => (
           <details key={folder.title} className="course-folder" open={folder === active}>
             <summary>
               <span className="folder-icon" aria-hidden="true" />
               <span>{String(i + 1).padStart(2, "0")} · {folder.title}</span>
-              <span className="folder-count">{folder.items.filter(({ href }) => completed.has(href)).length}/{folder.items.length}<span className="study-sr-only"> {progressLabel}</span></span>
+              <span className="folder-count">{progressKind ? <>{folder.items.filter(({ href }) => completed.has(href)).length}/{folder.items.length}<span className="study-sr-only"> {progressLabel}</span></> : folder.items.length}</span>
             </summary>
             <ul>
               {folder.items.map((item) => (

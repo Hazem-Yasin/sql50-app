@@ -26,3 +26,7 @@ Thumbs.db
 
 # Local Blender outputs (the scene generator is tracked)
 /blender/output/
+
+# Python
+__pycache__/
+*.pyc

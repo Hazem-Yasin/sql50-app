@@ -5,7 +5,8 @@
   "scripts": {
     "generate": "node scripts/generate-data.mjs",
     "check:concepts": "node scripts/check-concepts.mjs",
-    "prebuild": "npm run generate && npm run check:concepts",
+    "prebuild": "npm run generate && npm run generate:dsa && npm run check:concepts",
+    "generate:dsa": "node scripts/generate-dsa-solutions.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
